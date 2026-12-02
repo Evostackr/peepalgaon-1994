@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PEEPALGAON: 1994 — The Final Watch | 3D Folk Survival Horror</title>
+  <meta name="description" content="Survive a new-moon night in a deserted 1994 Uttar Pradesh haveli with one kerosene lantern, four copper coins, and three rules on the wall.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="PEEPALGAON: 1994 — The Final Watch">
+  <meta property="og:description" content="First-person 3D Indian folk survival horror set in a rain-locked ancestral mansion in 1994. Keep the lantern lit until 6 AM.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://user.uploads.dev/file/9a05e11edae5a7d0e3d2a5f9266630ae.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "PEEPALGAON: 1994 — The Final Watch",
+    "description": "First-person 3D Indian folk survival horror game set in a deserted 1994 ancestral mansion during a new-moon monsoon night.",
+    "genre": ["Survival Horror", "First-Person", "Folk Horror"],
+    "playMode": "SinglePlayer",
+    "applicationCategory": "Game",
+    "operatingSystem": "Web Browser"
+  }
+  </script>
+</head>
+<body>
+<div id="app">
+  <div id="sceneCtn"></div>
+
+  <!-- atmosphere overlays -->
+  <div id="vignette"></div>
+  <div id="grain"></div>
+  <div id="horrorEdge"></div>
+  <div id="sanityFx"></div>
+  <div id="damageFlash"></div>
+  <div id="whisperVeil"></div>
+  <div id="letterboxTop"></div>
+  <div id="letterboxBottom"></div>
+
+  <!-- VHS-style intro card -->
+  <div id="introCard" hidden>
+    <div id="introPlay">PLAY</div>
+    <div id="introMain">New Moon Night — 1994 | Peepalgaon, India</div>
+    <div id="introSub">9:00 PM • Rain • Power out</div>
+  </div>
+
+  <!-- HUD -->
+  <div id="hud" hidden>
+    <div id="topBar">
+      <div id="timeBox">
+        <div id="clockEl">9:00 PM</div>
+        <div id="actEl">Act 1 — Entering the mansion</div>
+        <div id="dateEl">New moon night • Peepalgaon • 1994</div>
+      </div>
+      <div id="objectiveBox">
+        <div id="objectiveLabel">Objective</div>
+        <div id="objectiveEl">Pick up the Kerosene Lantern in the courtyard</div>
+      </div>
+      <div id="statusBox">
+        <div class="meterRow">
+          <span class="meterIco" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          </span>
+          <div class="meter"><div id="oilFill"></div></div>
+          <span id="oilTxt" class="meterVal">100%</span>
+        </div>
+        <div class="meterRow">
+          <span class="meterIco" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+          <div class="meter"><div id="sanFill"></div></div>
+          <span id="sanTxt" class="meterVal">100%</span>
+        </div>
+        <div class="meterRow">
+          <span class="meterIco" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </span>
+          <div class="meter"><div id="hpFill"></div></div>
+          <span id="hpTxt" class="meterVal">100%</span>
+        </div>
+        <div id="invRow">
+          <span id="coinEl">Coins 0/4</span>
+          <span id="vibEl">Ash ×2</span>
+          <span id="keyEl" hidden>Iron Key</span>
+          <span id="pothiEl" hidden>Book of Mantras</span>
+        </div>
+      </div>
+    </div>
+    <div id="lanternTag">Lantern low</div>
+    <div id="promptEl" hidden><span id="promptKey">E</span> <span id="promptTxt">Take</span></div>
+    <div id="subtitleEl"></div>
+    <div id="whisperWarn" hidden>
+      <div id="whisperTxt">Do not look back</div>
+      <div id="whisperSub">Keep your eyes forward and stay still</div>
+    </div>
+    <div id="centerDot"></div>
+    <div id="ringPulse"></div>
+    <div id="toastCtn"></div>
+    <button id="mapBtn" type="button" title="Floorplan (M)" aria-label="Floorplan">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+    </button>
+    <button id="pauseBtn" type="button" title="Pause (Esc)" aria-label="Pause">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+    </button>
+    <div id="hintBar">WASD move • Mouse look • <b>E</b> take/read • <b>M</b> map • <b>F</b> lantern • <b>R</b> oil • <b>G</b> ash • <b>C</b> crouch • <b>Shift</b> run • <b>Esc</b> pause</div>
+  </div>
+
+  <!-- loading -->
+  <div id="loading">
+    <div class="loadBox">
+      <div class="loadTitle">Peepalgaon: 1994</div>
+      <div class="loadSub">The mansion is waking</div>
+      <div class="loadBar"><div id="loadFill"></div></div>
+      <div id="loadTxt">Pouring oil into the lantern…</div>
+    </div>
+  </div>
+
+  <!-- title screen -->
+  <div id="titleScreen" hidden>
+    <div class="titleInner">
+      <div class="kicker">1994 • Uttar Pradesh • New moon night</div>
+      <h1 class="gameTitle">Peepalgaon<span class="yr">: 1994</span></h1>
+      <div class="tagline">The Final Watch — survive until 6:00 AM</div>
+      <div class="storyBox">
+        <p>Your grandfather is dead. You drove to <b>Peepalgaon</b> to sign the papers for the ancestral haveli, settle the deed, and leave before dark.</p>
+        <p>By dusk, the monsoon washed out <b>the only bridge</b>. The phone line is dead and the road is underwater. You have one night inside this house.</p>
+        <p>In the courtyard stand a withered holy basil, a dying kerosene lantern, and your grandfather’s <b>three rules</b> on the wall:</p>
+        <ol class="rules">
+          <li>If a familiar voice calls your name from behind, <b>do not turn around</b>.</li>
+          <li><b>Never let the lantern die.</b> In the dark, it stops whispering and starts hunting.</li>
+          <li><b>Keep the courtyard lamp lit.</b> It is the only boundary it cannot cross.</li>
+        </ol>
+        <p class="dim">Find 4 Copper Coins and the Book of Mantras. Unlock all five rooms, then shatter the urn beneath the Peepal Tree—or hide until dawn and take the watch yourself.</p>
+      </div>
+      <div class="ctrlGrid">
+        <div><b>WASD</b><span>Move</span></div>
+        <div><b>Mouse</b><span>Look</span></div>
+        <div><b>E</b><span>Take or read</span></div>
+        <div><b>F</b><span>Lantern high/low</span></div>
+        <div><b>R</b><span>Refill oil</span></div>
+        <div><b>G</b><span>Ash ward</span></div>
+        <div><b>Shift</b><span>Run</span></div>
+        <div><b>C</b><span>Crouch</span></div>
+        <div><b>M</b><span>Floorplan</span></div>
+        <div><b>H</b><span>Objective</span></div>
+      </div>
+      <button id="startBtn">Enter the Mansion</button>
+      <button id="continueBtn" hidden>Continue the Watch</button>
+      <div class="foot">Headphones recommended • Heavy rain and sudden audio cues • <span id="fsHint">Fullscreen recommended</span></div>
+      <div class="foot dim2">v1.0 • Indian folk horror • Three endings (Deliverance, The New Watchman, The Occultist’s Truth)</div>
+    </div>
+  </div>
+
+  <!-- diary / note modal -->
+  <div id="noteModal" hidden>
+    <div id="notePaper">
+      <div id="noteHead">Grandfather’s Diary</div>
+      <div id="noteBody"></div>
+      <div id="noteHint">Press E or click to close</div>
+    </div>
+  </div>
+
+  <!-- hand-drawn floorplan modal (M key) -->
+  <div id="mapModal" hidden>
+    <div id="mapPaper">
+      <div id="mapHead">Haveli Floorplan — New Moon 1994</div>
+      <div id="mapSub">Surveyed by lamplight; unreliable after midnight</div>
+      <canvas id="mapCanvas" width="440" height="480"></canvas>
+      <div id="mapHint">Press M, Esc, or click outside to close</div>
+    </div>
+  </div>
+
+  <!-- ending -->
+  <div id="endingScreen" hidden>
+    <div id="endingInner">
+      <div id="endingKicker">6:00 AM</div>
+      <h2 id="endingTitle">Deliverance</h2>
+      <p id="endingDesc"></p>
+      <div id="endingStats"></div>
+      <button id="againBtn">Restart the Night</button>
+    </div>
+  </div>
+
+  <!-- mobile controls -->
+  <div id="touchUI" hidden>
+    <div id="joyBase"><div id="joyKnob"></div></div>
+    <div id="touchBtns">
+      <button data-act="interact">E</button>
+      <button data-act="lantern">F</button>
+      <button data-act="oil">R</button>
+      <button data-act="vibhuti">G</button>
+      <button data-act="map" aria-label="Floorplan">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+      </button>
+      <button id="pauseTouchBtn" type="button" aria-label="Pause">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- pause / settings -->
+  <div id="pauseMenu" hidden>
+    <div id="pauseBox">
+      <div id="pauseHead">Paused</div>
+      <div class="psub">The house waits in the rain</div>
+      <label class="setRow">Master Volume <span id="volVal">90%</span>
+        <input id="volRange" type="range" min="0" max="100" value="90">
+      </label>
+      <label class="setRow">Mouse Sensitivity <span id="sensVal">1.0×</span>
+        <input id="sensRange" type="range" min="0.2" max="3" step="0.1" value="1">
+      </label>
+      <div class="setRow">Graphics
+        <div id="qRow">
+          <button type="button" data-q="high">High</button>
+          <button type="button" data-q="perf">Performance</button>
+          <button type="button" data-q="ps1">1994 Retro</button>
+        </div>
+      </div>
+      <button id="resumeBtn">Continue the Watch (Esc)</button>
+      <button id="restartBtn">Restart the Night</button>
+      <div class="foot dim2">Esc or P to resume • Settings saved locally</div>
+    </div>
+  </div>
+</div>
+
+<style>
+  :root {
+    --bg-deep: #12110f;
+    --bg-page: #161513;
+    --bg-card: #1c1a18;
+    --bg-raised: #262421;
+    --hairline: rgba(239, 233, 222, 0.08);
+    --hairline-strong: rgba(239, 233, 222, 0.16);
+    --text-primary: #efe9de;
+    --text-secondary: #aaa398;
+    --text-muted: #8a847a;
+    --accent: #d99b38;
+    --accent-hover: #e5aa4a;
+    --positive: #4cc38a;
+    --negative: #e5484d;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: Georgia, 'Nirmala UI', 'Mangal', serif;
+    --font-mono: ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
+  }
+
+  [hidden] { display: none !important; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #000;
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    overflow: hidden;
+    height: 100%;
+    text-align: left;
+  }
+
+  #app { position: fixed; inset: 0; background: #000; overflow: hidden; }
+  #sceneCtn { position: absolute; inset: 0; }
+  #sceneCtn canvas { display: block; width: 100%; height: 100%; }
+
+  /* atmosphere overlays */
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 5;
+    background: radial-gradient(ellipse at center, transparent 38%, rgba(0, 0, 0, 0.62) 76%, rgba(0, 0, 0, 0.95) 100%);
+  }
+  #grain {
+    position: absolute; inset: -40px; pointer-events: none; z-index: 6; opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    animation: grainJit 0.42s steps(4) infinite;
+  }
+  @keyframes grainJit {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-14px, 9px); }
+    50% { transform: translate(11px, -13px); }
+    75% { transform: translate(-7px, -6px); }
+    100% { transform: translate(0, 0); }
+  }
+  #horrorEdge {
+    position: absolute; inset: 0; pointer-events: none; z-index: 6; opacity: 0;
+    transition: opacity 0.5s var(--ease);
+    background: radial-gradient(ellipse at center, transparent 52%, rgba(120, 0, 0, 0.34) 82%, rgba(180, 10, 10, 0.55) 100%);
+  }
+  #sanityFx {
+    position: absolute; inset: 0; pointer-events: none; z-index: 6; opacity: 0;
+    transition: opacity 0.6s var(--ease);
+    background: radial-gradient(ellipse at center, transparent 30%, rgba(120, 0, 0, 0.28) 70%, rgba(60, 0, 0, 0.5) 100%);
+    filter: blur(1px);
+  }
+  #damageFlash {
+    position: absolute; inset: 0; pointer-events: none; z-index: 7; opacity: 0;
+    background: radial-gradient(ellipse at center, rgba(255, 0, 0, 0.35), rgba(150, 0, 0, 0.65));
+  }
+  #whisperVeil {
+    position: absolute; inset: 0; pointer-events: none; z-index: 6; opacity: 0;
+    transition: opacity 0.4s var(--ease);
+    background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(0, 0, 0, 0.25) 3px 5px);
+  }
+  #letterboxTop, #letterboxBottom {
+    position: absolute; left: 0; right: 0; height: 0; background: #000; z-index: 8;
+    transition: height 0.8s var(--ease);
+  }
+  #letterboxTop { top: 0; }
+  #letterboxBottom { bottom: 0; }
+  body.cine #letterboxTop, body.cine #letterboxBottom { height: 9vh; }
+
+  /* HUD */
+  #hud { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+  #topBar {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 16px; gap: 12px;
+  }
+  #timeBox {
+    background: rgba(18, 17, 15, 0.86);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 8px 16px;
+    min-width: 176px;
+  }
+  #clockEl {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+  #actEl { font-size: 12px; font-weight: 500; color: var(--text-primary); margin-top: 2px; }
+  #dateEl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  #objectiveBox {
+    flex: 1; max-width: 520px;
+    background: rgba(18, 17, 15, 0.86);
+    border: 1px solid var(--hairline);
+    border-left: 2px solid var(--accent);
+    border-radius: 12px;
+    padding: 8px 16px;
+  }
+  #objectiveLabel { font-size: 12px; font-weight: 500; color: var(--accent); }
+  #objectiveEl { font-size: 14px; color: var(--text-primary); margin-top: 2px; line-height: 1.4; }
+
+  #statusBox {
+    background: rgba(18, 17, 15, 0.86);
+    border: 1px solid var(--hairline);
+    border-radius: 12px;
+    padding: 8px 12px;
+    min-width: 224px;
+    margin-right: 48px;
+  }
+  .meterRow {
+    display: flex; align-items: center; gap: 8px;
+    height: 20px; font-size: 12px;
+  }
+  .meterIco {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 16px; color: var(--text-muted); flex-shrink: 0;
+  }
+  .meter {
+    flex: 1; height: 6px;
+    background: var(--bg-raised);
+    border: 1px solid var(--hairline);
+    border-radius: 4px; overflow: hidden;
+  }
+  .meter > div {
+    height: 100%; width: 100%; border-radius: 4px;
+    transition: width 0.3s var(--ease);
+  }
+  .meterVal {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    width: 36px; text-align: right; color: var(--text-secondary); font-size: 12px;
+  }
+  #oilFill { background: var(--accent); }
+  #sanFill { background: var(--positive); }
+  #hpFill { background: var(--negative); }
+
+  #invRow {
+    display: flex; gap: 12px; margin-top: 8px;
+    font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+    font-size: 12px; color: var(--text-secondary); flex-wrap: wrap;
+  }
+
+  #lanternTag {
+    position: absolute; left: 16px; top: 104px;
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--text-secondary);
+    background: rgba(18, 17, 15, 0.86);
+    border: 1px solid var(--hairline);
+    padding: 4px 12px; border-radius: 6px;
+  }
+  #lanternTag.lowOil {
+    color: var(--negative);
+    border-color: rgba(229, 72, 77, 0.45);
+  }
+
+  #promptEl {
+    position: absolute; left: 50%; top: calc(50% + 28px);
+    transform: translateX(-50%);
+    background: rgba(18, 17, 15, 0.9);
+    border: 1px solid var(--hairline-strong);
+    color: var(--text-primary);
+    padding: 4px 12px; border-radius: 8px;
+    font-size: 13px; white-space: nowrap;
+  }
+  #promptKey {
+    display: inline-block;
+    font-family: var(--font-mono); font-weight: 600; font-size: 12px;
+    background: var(--accent); color: #12110f;
+    border-radius: 4px; padding: 0 6px; margin-right: 8px;
+  }
+
+  #subtitleEl {
+    position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%);
+    max-width: 720px; text-align: center;
+    font-family: var(--font-display); font-size: 17px;
+    color: var(--text-primary);
+    text-shadow: 0 2px 8px #000;
+    line-height: 1.45;
+  }
+
+  #whisperWarn {
+    position: absolute; left: 50%; top: 22%; transform: translateX(-50%);
+    text-align: center;
+  }
+  #whisperTxt {
+    font-family: var(--font-display); font-size: 28px; font-weight: 500;
+    color: var(--negative); text-shadow: 0 2px 8px #000;
+  }
+  #whisperSub { color: var(--text-primary); font-size: 14px; margin-top: 4px; }
+
+  #centerDot {
+    position: absolute; left: 50%; top: 50%;
+    width: 4px; height: 4px; margin: -2px; border-radius: 50%;
+    background: rgba(239, 233, 222, 0.7);
+    transition: width 0.2s var(--ease), height 0.2s var(--ease), margin 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+  }
+  #centerDot.on {
+    width: 24px; height: 24px; margin: -12px;
+    border: 1.5px solid var(--accent); background: transparent;
+  }
+  #ringPulse {
+    position: absolute; left: 50%; top: 50%;
+    width: 24px; height: 24px; margin: -12px; border-radius: 50%;
+    border: 1px solid var(--accent); opacity: 0; pointer-events: none;
+  }
+  #ringPulse.go { animation: ringGo 0.5s var(--ease); }
+  @keyframes ringGo { from { transform: scale(0.6); opacity: 0.85; } to { transform: scale(1.7); opacity: 0; } }
+
+  /* VHS intro card */
+  #introCard {
+    position: absolute; inset: 0; z-index: 20;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 8px; background: #000; opacity: 0;
+    transition: opacity 1s var(--ease); pointer-events: none;
+    font-family: var(--font-mono);
+  }
+  #introCard.show { opacity: 1; }
+  #introPlay { align-self: flex-start; margin-left: 8%; color: var(--text-primary); font-size: 14px; }
+  #introMain { color: var(--text-primary); font-size: clamp(20px, 4vw, 36px); }
+  #introSub { color: var(--text-muted); font-size: 13px; }
+
+  #toastCtn {
+    position: absolute; right: 16px; bottom: 56px;
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+  }
+  .toast {
+    background: rgba(18, 17, 15, 0.92);
+    border: 1px solid var(--hairline-strong);
+    color: var(--text-primary);
+    padding: 8px 12px; border-radius: 8px; font-size: 13px;
+    animation: tin 0.25s var(--ease); max-width: 320px;
+  }
+  @keyframes tin { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  #mapBtn, #pauseBtn {
+    position: absolute; right: 16px;
+    width: 36px; height: 36px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 8px; border: 1px solid var(--hairline-strong);
+    background: rgba(18, 17, 15, 0.86); color: var(--text-secondary);
+    cursor: pointer; pointer-events: auto;
+    transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+  }
+  #pauseBtn { top: 16px; }
+  #mapBtn { top: 112px; }
+  #mapBtn:hover, #pauseBtn:hover { background: var(--bg-raised); color: var(--text-primary); }
+
+  /* weathered parchment floorplan */
+  #mapModal {
+    position: absolute; inset: 0; z-index: 25;
+    background: rgba(0, 0, 0, 0.78);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  #mapPaper {
+    max-width: 480px; width: 100%;
+    background: linear-gradient(160deg, #e8d5a8 0%, #d9bd85 45%, #c8a76a 100%);
+    color: #2a1c08; border-radius: 8px; padding: 20px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+    max-height: 92vh; overflow-y: auto; border: 1px solid #7a5a28;
+  }
+  #mapHead { font-family: var(--font-display); font-size: 16px; color: #2a1c08; text-align: center; font-weight: 500; }
+  #mapSub { font-size: 12px; color: #5e441d; text-align: center; margin: 4px 0 12px; }
+  #mapCanvas {
+    display: block; width: 100%; height: auto;
+    background: rgba(255, 244, 214, 0.35);
+    border: 1px solid rgba(122, 90, 40, 0.45); border-radius: 4px;
+  }
+  #mapHint { margin-top: 8px; font-size: 12px; color: #5e441d; text-align: center; }
+
+  #hintBar {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; color: var(--text-muted);
+    background: rgba(18, 17, 15, 0.82); border: 1px solid var(--hairline);
+    padding: 4px 12px; border-radius: 8px; white-space: nowrap;
+  }
+  #hintBar b { color: var(--text-primary); font-weight: 500; }
+
+  /* loading + title */
+  #loading {
+    position: absolute; inset: 0; z-index: 40;
+    background: var(--bg-deep);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .loadBox { text-align: center; }
+  .loadTitle { font-family: var(--font-display); font-size: 32px; font-weight: 400; color: var(--text-primary); }
+  .loadSub { color: var(--text-secondary); font-size: 14px; margin: 8px 0 16px; }
+  .loadBar {
+    width: 280px; height: 6px;
+    background: var(--bg-raised); border: 1px solid var(--hairline);
+    border-radius: 4px; margin: 0 auto; overflow: hidden;
+  }
+  #loadFill { height: 100%; width: 5%; background: var(--accent); transition: width 0.3s var(--ease); }
+  #loadTxt { margin-top: 12px; font-size: 12px; color: var(--text-muted); }
+
+  #titleScreen {
+    position: absolute; inset: 0; z-index: 30;
+    overflow-y: auto; background: var(--bg-deep);
+    padding: 32px 16px;
+  }
+  .titleInner {
+    position: relative; max-width: 640px; margin: 0 auto;
+    padding: 24px; background: var(--bg-card);
+    border: 1px solid var(--hairline); border-radius: 16px;
+  }
+  .kicker { font-size: 12px; color: var(--accent); font-family: var(--font-mono); }
+  .gameTitle {
+    font-family: var(--font-display);
+    margin: 8px 0 4px; font-size: 48px; font-weight: 400;
+    line-height: 1.05; letter-spacing: -0.02em; color: var(--text-primary);
+  }
+  .gameTitle .yr { color: var(--accent); font-size: 32px; }
+  .tagline { color: var(--text-secondary); font-size: 15px; margin-bottom: 16px; }
+  .storyBox {
+    font-size: 14px; line-height: 1.6; color: var(--text-primary);
+    background: var(--bg-page); border: 1px solid var(--hairline);
+    border-radius: 12px; padding: 16px;
+  }
+  .storyBox p { margin: 0 0 12px; }
+  .storyBox p:last-child { margin-bottom: 0; }
+  .rules { margin: 8px 0 12px 20px; padding: 0; }
+  .rules li { margin: 4px 0; color: var(--text-primary); }
+  .dim { color: var(--text-secondary); }
+  .dim2 { color: var(--text-muted); }
+
+  .ctrlGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0; }
+  .ctrlGrid div {
+    background: var(--bg-page); border: 1px solid var(--hairline);
+    border-radius: 8px; padding: 8px 4px; text-align: center;
+  }
+  .ctrlGrid b {
+    display: inline-block; font-family: var(--font-mono); font-weight: 500;
+    color: var(--text-primary); font-size: 12px;
+    background: var(--bg-raised); border: 1px solid var(--hairline);
+    border-radius: 4px; padding: 2px 6px; margin-bottom: 4px;
+  }
+  .ctrlGrid span { display: block; font-size: 12px; color: var(--text-muted); }
+
+  #startBtn, #continueBtn, #againBtn {
+    display: block; width: 100%; height: 44px; margin-top: 12px; padding: 0 16px;
+    font-size: 15px; font-family: var(--font-ui); font-weight: 500;
+    border-radius: 8px; cursor: pointer; pointer-events: auto;
+    transition: background-color 0.15s var(--ease), transform 0.12s var(--ease);
+  }
+  #startBtn, #againBtn {
+    color: #12110f; background: var(--accent); border: none;
+  }
+  #startBtn:hover, #againBtn:hover { background: var(--accent-hover); }
+  #startBtn:active, #againBtn:active, #continueBtn:active { transform: scale(0.98); }
+
+  #continueBtn {
+    background: var(--bg-raised); color: var(--text-primary);
+    border: 1px solid var(--hairline-strong);
+  }
+  #continueBtn:hover { background: #2f2c28; }
+
+  .foot { text-align: center; font-size: 12px; margin-top: 12px; color: var(--text-secondary); }
+
+  /* note modal */
+  #noteModal {
+    position: absolute; inset: 0; z-index: 25;
+    background: rgba(0, 0, 0, 0.78);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  #notePaper {
+    max-width: 520px; width: 100%;
+    background: linear-gradient(180deg, #e8d5a8, #d3b982);
+    color: #2a1c08; border-radius: 8px; padding: 24px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
+    max-height: 80vh; overflow-y: auto;
+  }
+  #noteHead {
+    font-family: var(--font-display); font-size: 15px; font-weight: 500;
+    color: #5e3b12; border-bottom: 1px solid rgba(94, 59, 18, 0.25);
+    padding-bottom: 8px; margin-bottom: 12px;
+  }
+  #noteBody { font-family: var(--font-display); font-size: 15px; line-height: 1.65; white-space: pre-wrap; }
+  #noteHint { margin-top: 16px; font-size: 12px; color: #5e3b12; text-align: center; }
+
+  /* ending */
+  #endingScreen {
+    position: absolute; inset: 0; z-index: 35;
+    background: var(--bg-deep);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  #endingInner { max-width: 560px; text-align: left; }
+  #endingKicker { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+  #endingTitle {
+    font-family: var(--font-display); font-size: 40px; font-weight: 400;
+    margin: 8px 0 12px; color: var(--text-primary); line-height: 1.1;
+  }
+  #endingDesc { font-size: 15px; line-height: 1.65; color: var(--text-secondary); white-space: pre-wrap; }
+  #endingStats { font-family: var(--font-mono); margin: 16px 0; font-size: 12px; color: var(--text-muted); }
+
+  /* touch */
+  #touchUI { position: absolute; inset: 0; z-index: 11; pointer-events: none; }
+  #joyBase {
+    position: absolute; left: 24px; bottom: 32px;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: rgba(239, 233, 222, 0.06); border: 1px solid var(--hairline-strong);
+    pointer-events: auto;
+  }
+  #joyKnob {
+    position: absolute; left: 38px; top: 38px;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(217, 155, 56, 0.45);
+  }
+  #touchBtns { position: absolute; right: 16px; bottom: 32px; display: flex; gap: 8px; pointer-events: auto; }
+  #touchBtns button {
+    width: 48px; height: 48px; border-radius: 50%;
+    border: 1px solid var(--hairline-strong);
+    background: rgba(18, 17, 15, 0.86); color: var(--text-primary);
+    font-size: 15px; font-weight: 500;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  /* pause */
+  #pauseMenu {
+    position: absolute; inset: 0; z-index: 30;
+    background: rgba(0, 0, 0, 0.78);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  #pauseBox {
+    max-width: 440px; width: 100%;
+    background: var(--bg-card); border: 1px solid var(--hairline);
+    border-radius: 16px; padding: 24px;
+  }
+  #pauseHead { font-family: var(--font-display); font-size: 22px; font-weight: 400; color: var(--text-primary); }
+  .psub { color: var(--text-muted); font-size: 13px; margin: 4px 0 16px; }
+  .setRow { display: block; font-size: 13px; color: var(--text-secondary); margin: 12px 0; }
+  .setRow input[type=range] { width: 100%; accent-color: var(--accent); margin-top: 8px; }
+  .setRow span { float: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-primary); }
+  #qRow { display: flex; gap: 8px; margin-top: 8px; }
+  #qRow button {
+    flex: 1; height: 36px; border-radius: 8px;
+    border: 1px solid var(--hairline); background: var(--bg-page);
+    color: var(--text-secondary); font-family: var(--font-ui); font-size: 13px;
+    cursor: pointer; pointer-events: auto;
+    transition: background-color 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
+  }
+  #qRow button.on {
+    border-color: var(--accent); color: var(--text-primary); background: var(--bg-raised);
+  }
+  #resumeBtn, #restartBtn {
+    display: block; width: 100%; height: 40px; margin-top: 12px;
+    font-size: 14px; font-family: var(--font-ui); font-weight: 500;
+    border-radius: 8px; cursor: pointer; pointer-events: auto;
+    transition: background-color 0.15s var(--ease), transform 0.12s var(--ease);
+  }
+  #resumeBtn { background: var(--accent); color: #12110f; border: none; }
+  #resumeBtn:hover { background: var(--accent-hover); }
+  #restartBtn { background: var(--bg-raised); color: var(--text-primary); border: 1px solid var(--hairline-strong); }
+  #restartBtn:hover { background: #2f2c28; }
+
+  @media (max-width: 760px) {
+    .gameTitle { font-size: 36px; }
+    .ctrlGrid { grid-template-columns: repeat(2, 1fr); }
+    #objectiveBox { display: none; }
+    #hintBar { display: none; }
+    #mapBtn { top: 136px; right: 16px; }
+    #timeBox { min-width: 132px; }
+    #statusBox { min-width: 160px; }
+  }
+</style>
+
+<script>
+  window.__loadProgress = function(pct, txt){
+    var f = document.getElementById('loadFill');
+    var t = document.getElementById('loadTxt');
+    if(f) f.style.width = pct + '%';
+    if(t && txt) t.textContent = txt;
+  };
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

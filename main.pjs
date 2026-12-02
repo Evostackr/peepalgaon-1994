@@ -1,0 +1,8 @@
+$meta
+  title = PEEPALGAON: 1994 — The Final Watch
+  shortTitle = PEEPALGAON 1994
+  description = Survive a new-moon night in a deserted 1994 Uttar Pradesh haveli with one kerosene lantern, four copper coins, and three rules on the wall.
+  image = https://user.uploads.dev/file/9a05e11edae5a7d0e3d2a5f9266630ae.jpg
+  tags = horror, 3d, india, survival, first-person, haunted, single-player, folk
+
+generateText = {import:ai-text-plugin}
