@@ -1,5 +1,6 @@
 // PEEPALGAON:1994 — main game (first-person survival horror)
 import * as THREE from 'https://esm.sh/three@0.160.0';
+import { GLTFLoader } from 'https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 import { buildWorld } from './world.js';
 import { HorrorAudio } from './audio.js';
 
@@ -45,6 +46,7 @@ let renderer, scene, camera, W, audio;
 let player = { pos: new THREE.Vector3(0.6, 1.65, 5.4), yaw: 0.25, pitch: -0.02, vel: new THREE.Vector3(), targetY: 1.65, onRoof: false };
 let lanternLight, lanternGlassRef, lanternGlowSpr = null;
 let enemy = null, enemyLight = null;
+const _turnDummy = new THREE.Object3D(); // reused for smooth enemy turning
 let keys = {};
 let interactables = [];
 let doorBlockers = [];
@@ -156,9 +158,9 @@ function fmtClock() {
   return `${h12}:${String(mm).padStart(2, '0')} ${label}`;
 }
 function actName() {
-  if (S.gameMin < 24 * 60) return 'Act 1 — Entering the mansion';
-  if (S.gameMin < 28 * 60) return S.gameMin < 27 * 60 ? 'Act 2 — Secrets and the hunt' : 'Act 2 — Deeper into the dark';
-  return 'Act 3 — The Peepal Tree';
+  if (S.gameMin < 24 * 60) return 'ACT 1 — Entering the Mansion';
+  if (S.gameMin < 28 * 60) return S.gameMin < 27 * 60 ? 'ACT 2 — Secrets and the Hunt' : 'ACT 2 — Secrets and the Hunt (deep)';
+  return 'ACT 3 — The Peepal Tree';
 }
 
 // boot
@@ -279,7 +281,7 @@ function applySave(sv) {
   if (S.hasKey) W.props.ironKey.visible = false;
   if (S.hasPothi) W.props.pothi.visible = true;
   if (S.secretFound && W.props.secretDiary) W.props.secretDiary.visible = true;
-  toast('Watch resumed — ' + fmtClock());
+  toast('The watch continues — ' + fmtClock());
 }
 
 // enemy
@@ -290,8 +292,12 @@ function buildEnemy() {
   const skinMat = new THREE.MeshStandardMaterial({ map: W.ashTex, bumpMap: W.ashTex, bumpScale: 0.5, color: 0xcfc2a8, roughness: 0.48, metalness: 0.08 });
   const boneMat = new THREE.MeshStandardMaterial({ color: 0x8f8672, roughness: 0.5, metalness: 0.05 });
   const clothMat = new THREE.MeshStandardMaterial({ color: 0x171310, roughness: 0.82, metalness: 0.12, alphaMap: W.tatterTex, alphaTest: 0.42, side: THREE.DoubleSide, bumpMap: W.tatterTex, bumpScale: 0.25 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: 0x0d0c0b, roughness: 1, alphaMap: W.tatterTex, alphaTest: 0.42, side: THREE.DoubleSide });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x12100e, roughness: 1, alphaMap: W.tatterTex, alphaTest: 0.42, side: THREE.DoubleSide });
   const darkMat = new THREE.MeshBasicMaterial({ color: 0x030303 });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0x5a4a28, roughness: 0.55, metalness: 0.4 });
+  // dark rudraksha: thin choker + one long loop, near-lost in the shadows
+  const rudraMat = new THREE.MeshStandardMaterial({ color: 0x20150d, roughness: 0.95 });
+  // (v4 natural: no horns, no iron, no ember glow — dread comes from shadow)
   // emaciated torso: spine, ribcage, collarbones (slight hunch)
   const torsoG = new THREE.Group(); torsoG.position.set(0, 1.02, 0); torsoG.rotation.x = 0.08; g.add(torsoG);
   const ribs = [];
@@ -306,21 +312,24 @@ function buildEnemy() {
     rib.scale.set(1, 1, 0.82);
     rib.castShadow = true; torsoG.add(rib); ribs.push(rib);
   }
-  const sternum = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.42, 0.02), boneMat);
+  const sternum = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.36, 3, 6), boneMat);
   sternum.position.set(0, 0.46, 0.125); torsoG.add(sternum);
   for (const s of [-1, 1]) { // collarbones jutting under the shrivelled shoulders
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.012, 0.28, 5), boneMat);
+    const col = new THREE.Mesh(new THREE.CapsuleGeometry(0.01, 0.24, 3, 6), boneMat);
     col.position.set(s * 0.1, 0.74, 0.08); col.rotation.z = s * 1.25; col.rotation.y = s * 0.25;
     torsoG.add(col);
   }
   // frayed ash-stained sacred thread (janeu) hugging the chest + vibhuti smear
-  const janeu = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.62, 5),
-    new THREE.MeshStandardMaterial({ color: 0xa89878, roughness: 0.9 }));
+  // plain sacred thread — ash-grey, no glow (the fire went out of it long ago)
+  const janeu = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.62, 5),
+    new THREE.MeshStandardMaterial({ color: 0x8a7a5c, roughness: 0.95 }));
   janeu.position.set(0.03, 0.45, 0.135); janeu.rotation.z = 0.5; janeu.rotation.x = 0.12;
   torsoG.add(janeu);
-  const ashSmear = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.13),
-    new THREE.MeshBasicMaterial({ color: 0xd8cdb2, transparent: true, opacity: 0.4 }));
-  ashSmear.position.set(-0.075, 0.55, 0.132); ashSmear.rotation.z = 0.2; torsoG.add(ashSmear);
+  // rudraksha malas: choker + long loop over the ember thread
+  const choker = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.008, 6, 20), rudraMat);
+  choker.position.set(0, 0.72, 0.05); choker.rotation.x = 1.25; torsoG.add(choker);
+  const longMala = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.008, 6, 24), rudraMat);
+  longMala.position.set(0, 0.48, 0.07); longMala.rotation.x = 0.12; longMala.scale.set(1, 1.3, 1); torsoG.add(longMala);
   // pelvis + waist wrap under the shroud
   const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.24, 8), skinMat);
   pelvis.position.set(0, 0.92, 0); g.add(pelvis);
@@ -331,104 +340,133 @@ function buildEnemy() {
   const cape = new THREE.Mesh(new THREE.LatheGeometry(capePts, 10), clothMat);
   cape.position.set(0, 1.84, 0); g.add(cape);
 
-  // tapered thighs dissolving into a swirling ground-mist skirt (it glides, never stands)
+  // grounded legs: hips, knees and ankles as real pivots, bare feet flat on y=0
+  const hips = [];
   for (const s of [-1, 1]) {
-    const thighPts = [new THREE.Vector2(0.07, 0), new THREE.Vector2(0.062, -0.15), new THREE.Vector2(0.048, -0.3), new THREE.Vector2(0.036, -0.42)];
+    const hip = new THREE.Group(); hip.position.set(s * 0.095, 0.98, 0); g.add(hip);
+    hip.add(new THREE.Mesh(new THREE.SphereGeometry(0.062, 8, 6), skinMat));
+    const thighPts = [new THREE.Vector2(0.058, 0), new THREE.Vector2(0.05, -0.2), new THREE.Vector2(0.04, -0.38)];
     const thigh = new THREE.Mesh(new THREE.LatheGeometry(thighPts, 8), skinMat);
-    thigh.position.set(s * 0.09, 0.98, 0); g.add(thigh);
+    thigh.position.y = -0.02; thigh.castShadow = true; hip.add(thigh);
+    const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 0.3, 8, 1, true), clothMat);
+    wrap.position.y = -0.1; hip.add(wrap); // thigh wrap hides the hip joint
+    const knee = new THREE.Group(); knee.position.set(0, -0.44, 0); hip.add(knee);
+    knee.add(new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 6), skinMat));
+    const shinPts = [new THREE.Vector2(0.036, 0), new THREE.Vector2(0.03, -0.2), new THREE.Vector2(0.023, -0.38)];
+    const shin = new THREE.Mesh(new THREE.LatheGeometry(shinPts, 8), skinMat);
+    shin.position.y = -0.02; shin.castShadow = true; knee.add(shin);
+    const ankle = new THREE.Group(); ankle.position.set(0, -0.47, 0); knee.add(ankle);
+    const foot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), skinMat);
+    foot.scale.set(1, 0.42, 2.1); foot.position.set(0, -0.045, 0.06); ankle.add(foot);
+    for (let t = -1; t <= 1; t++) { // toes reaching forward, resting flat
+      const toe = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.05, 3, 6), skinMat);
+      toe.position.set(t * 0.028, -0.055, 0.16); toe.rotation.x = Math.PI / 2 - 0.12; ankle.add(toe);
+    }
+    hips.push({ hip, knee, ankle });
   }
-  const mistSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.5, 1.05, 12, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0x0b0a09, transparent: true, opacity: 0.82, alphaMap: W.tatterTex, side: THREE.DoubleSide, depthWrite: false }));
-  mistSkirt.position.set(0, 0.52, 0); g.add(mistSkirt);
-  g.userData.mistSkirt = mistSkirt;
+  // dark ragged dhoti + waist cord draped over the hips (joint shadow, not costume)
+  const dhotiMat = new THREE.MeshStandardMaterial({ color: 0x33291f, roughness: 0.95, alphaMap: W.tatterTex, alphaTest: 0.42, side: THREE.DoubleSide });
+  const dhotiPts = [new THREE.Vector2(0.17, 0), new THREE.Vector2(0.2, -0.12), new THREE.Vector2(0.26, -0.3), new THREE.Vector2(0.3, -0.45), new THREE.Vector2(0.26, -0.52)];
+  const dhoti = new THREE.Mesh(new THREE.LatheGeometry(dhotiPts, 10), dhotiMat);
+  dhoti.position.set(0, 1.02, 0); dhoti.castShadow = true; g.add(dhoti);
+  const belt = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.02, 6, 14),
+    new THREE.MeshStandardMaterial({ color: 0x3a1410, roughness: 0.85 }));
+  belt.position.set(0, 0.98, 0); belt.rotation.x = Math.PI / 2; g.add(belt);
 
-  // long multi-jointed arms ending in crooked claws
+  // arms hunched forward out of the shoulder drape, joints balled, fingers bony capsules
   function buildArm(side) {
     const shoulder = new THREE.Group();
-    shoulder.position.set(side * 0.21, 0.66, 0.02);
-    const upperPts = [new THREE.Vector2(0.05, 0), new THREE.Vector2(0.048, -0.12), new THREE.Vector2(0.038, -0.28), new THREE.Vector2(0.03, -0.44)];
+    shoulder.position.set(side * 0.2, 0.66, 0.06); shoulder.rotation.y = side * 0.25;
+    shoulder.add(new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), skinMat)); // deltoid ball
+    const upperPts = [new THREE.Vector2(0.056, 0), new THREE.Vector2(0.052, -0.12), new THREE.Vector2(0.042, -0.28), new THREE.Vector2(0.032, -0.42)];
     const upper = new THREE.Mesh(new THREE.LatheGeometry(upperPts, 8), skinMat);
-    upper.castShadow = true; shoulder.add(upper);
-    const elbow = new THREE.Group(); elbow.position.set(0, -0.44, 0); shoulder.add(elbow);
-    const forePts = [new THREE.Vector2(0.03, 0), new THREE.Vector2(0.03, -0.12), new THREE.Vector2(0.024, -0.3), new THREE.Vector2(0.018, -0.46)];
+    upper.position.y = -0.03; upper.castShadow = true; shoulder.add(upper);
+    const elbow = new THREE.Group(); elbow.position.set(0, -0.46, 0); shoulder.add(elbow);
+    elbow.add(new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 6), skinMat));
+    const forePts = [new THREE.Vector2(0.028, 0), new THREE.Vector2(0.027, -0.12), new THREE.Vector2(0.022, -0.3), new THREE.Vector2(0.016, -0.44)];
     const fore = new THREE.Mesh(new THREE.LatheGeometry(forePts, 8), skinMat);
-    fore.castShadow = true; elbow.add(fore);
-    const hand = new THREE.Group(); hand.position.set(0, -0.47, 0); elbow.add(hand);
-    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.03), skinMat);
-    palm.position.y = -0.03; hand.add(palm);
-    for (let f = 0; f < 5; f++) { // splayed bony fingers curling forward
-      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.007, 0.13, 5), boneMat);
-      claw.position.set((f - 2) * 0.013, -0.09, 0.01);
-      claw.rotation.set(Math.PI - 0.5 + (f % 2 ? 0.18 : -0.12), 0, (f - 2) * 0.16);
-      hand.add(claw);
+    fore.position.y = -0.02; fore.castShadow = true; elbow.add(fore);
+    const hand = new THREE.Group(); hand.position.set(0, -0.48, 0); elbow.add(hand);
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.035, 7, 6), skinMat);
+    palm.scale.set(0.9, 1.2, 0.55); palm.position.y = -0.04; hand.add(palm);
+    for (let f = 0; f < 4; f++) { // long fingers curling inward, thumb aside
+      const fing = new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.07, 3, 6), skinMat);
+      fing.position.set((f - 1.5) * 0.02, -0.12, 0.015);
+      fing.rotation.x = Math.PI - 0.45; fing.rotation.z = (f - 1.5) * 0.1;
+      hand.add(fing);
     }
+    const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.008, 0.04, 3, 6), skinMat);
+    thumb.position.set(-side * 0.035, -0.05, 0.02); thumb.rotation.z = side * 0.9; hand.add(thumb);
     torsoG.add(shoulder);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.011, 6, 16), brassMat);
+    band.position.y = -0.12; band.rotation.x = Math.PI / 2; shoulder.add(band);
+    const wrist = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.009, 6, 14), rudraMat);
+    wrist.position.set(0, -0.44, 0); wrist.rotation.x = Math.PI / 2; elbow.add(wrist);
     return { shoulder, elbow };
   }
   const armL = buildArm(-1), armR = buildArm(1);
-  // elongated neck jutting forward + gaunt skull head
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.26, 6), skinMat);
-  neck.position.set(0, 1.86, 0.03); neck.rotation.x = 0.25; g.add(neck);
-  const headG = new THREE.Group(); headG.position.set(0, 2.0, 0.05); g.add(headG);
-  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 12), skinMat);
-  skull.position.y = 0.12; skull.scale.set(0.85, 1.12, 0.95); skull.castShadow = true; headG.add(skull);
-  const brow = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.035, 0.05), skinMat);
-  brow.position.set(0, 0.17, 0.1); headG.add(brow);
-  for (const s of [-1, 1]) { // sunken cheekbone ridges
-    const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.028, 0.045), boneMat);
-    cheek.position.set(s * 0.075, 0.045, 0.1); cheek.rotation.y = -s * 0.5; cheek.rotation.z = s * 0.3;
-    headG.add(cheek);
-  }
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.05, 5), boneMat);
-  nose.position.set(0, 0.06, 0.135); nose.rotation.x = 1.25; headG.add(nose);
-  // deep shadowed sockets with tiny pinprick pupils (no big glowing balls)
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff2a20 });
-  const eL = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), eyeMat);
-  eL.position.set(-0.056, 0.1, 0.132); headG.add(eL);
-  const eR = eL.clone(); eR.position.x = 0.056; headG.add(eR);
+  // (v4 natural: no trishul — nothing bright or geometric in its hands)
+  // shortened neck craning forward + gaunt elongated skull, bone-pale
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.048, 0.16, 6), skinMat);
+  neck.position.set(0, 1.82, 0.05); neck.rotation.x = 0.3; g.add(neck);
+  const neckWrap = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.018, 6, 12), clothMat);
+  neckWrap.position.set(0, 1.76, 0.03); neckWrap.rotation.x = Math.PI / 2 - 0.2; g.add(neckWrap);
+  const headG = new THREE.Group(); headG.position.set(0, 1.98, 0.07); g.add(headG);
+  const skull = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 12), boneMat);
+  skull.position.y = 0.12; skull.scale.set(0.82, 1.18, 0.92); skull.castShadow = true; headG.add(skull);
+  const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.14, 3, 6), boneMat);
+  brow.position.set(0, 0.17, 0.095); brow.rotation.z = Math.PI / 2; headG.add(brow);
+  // (v4: cheek hollows are carved by socket shadow alone — no added balls)
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 5), boneMat);
+  nose.position.set(0, 0.06, 0.128); nose.scale.set(1, 1.3, 0.8); headG.add(nose);
+  // deeply recessed sockets; only pinprick pupils that catch the lantern at angles
+  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x30100c, emissive: 0xff2a18, emissiveIntensity: 0.6, roughness: 0.4 });
+  const eL = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 6), eyeMat);
+  eL.position.set(-0.05, 0.1, 0.118); headG.add(eL);
+  const eR = eL.clone(); eR.position.x = 0.05; headG.add(eR);
   for (const s of [-1, 1]) {
-    const sock = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), darkMat);
-    sock.position.set(s * 0.056, 0.1, 0.105); headG.add(sock);
+    const sock = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), darkMat);
+    sock.position.set(s * 0.05, 0.1, 0.1); headG.add(sock);
   }
-  // faint amber glints deep in the sockets (read at distance in the dark)
-  const eyeGlowMat = new THREE.SpriteMaterial({ map: W.glowTex, color: 0xff4a1a, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false });
-  const egL = new THREE.Sprite(eyeGlowMat.clone()); egL.scale.set(0.05, 0.05, 1); egL.position.set(-0.056, 0.1, 0.145); headG.add(egL);
-  const egR = new THREE.Sprite(eyeGlowMat.clone()); egR.scale.set(0.05, 0.05, 1); egR.position.set(0.056, 0.1, 0.145); headG.add(egR);
+  // faint red breath in the dark (barely there unless it turns on you)
+  const eyeGlowMat = new THREE.SpriteMaterial({ map: W.glowTex, color: 0xff3020, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false });
+  const egL = new THREE.Sprite(eyeGlowMat.clone()); egL.scale.set(0.04, 0.04, 1); egL.position.set(-0.05, 0.1, 0.13); headG.add(egL);
+  const egR = new THREE.Sprite(eyeGlowMat.clone()); egR.scale.set(0.04, 0.04, 1); egR.position.set(0.05, 0.1, 0.13); headG.add(egR);
   // distorted jaw hanging slightly ajar + dark mouth + broken teeth
-  const jawG = new THREE.Group(); jawG.position.set(0, 0.0, 0.03); jawG.rotation.x = 0.3; headG.add(jawG);
-  const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.1, 0.1), skinMat);
-  jaw.position.set(0, -0.06, 0.05); jawG.add(jaw);
-  const mouth = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.05), darkMat);
-  mouth.position.set(0, -0.01, 0.1); headG.add(mouth);
-  for (let t = 0; t < 3; t++) {
-    const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.02, 0.01), boneMat);
-    tooth.position.set((t - 1) * 0.022, 0.005, 0.118); headG.add(tooth);
+  const jawG = new THREE.Group(); jawG.position.set(0, 0.0, 0.02); jawG.rotation.x = 0.25; headG.add(jawG);
+  const chin = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), boneMat);
+  chin.position.set(0, -0.055, 0.045); chin.scale.set(0.9, 0.8, 0.9); jawG.add(chin);
+  const mouth = new THREE.Mesh(new THREE.PlaneGeometry(0.06, 0.04), darkMat);
+  mouth.position.set(0, -0.005, 0.105); headG.add(mouth);
+  for (let t = 0; t < 4; t++) { // small worn teeth, upper + lower
+    const upper = new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.022, 5), boneMat);
+    upper.position.set((t - 1.5) * 0.018, -0.005, 0.115); upper.rotation.x = Math.PI; headG.add(upper);
   }
-  // faded cracked tilak + ash streak on the forehead
-  const tilak = new THREE.Mesh(new THREE.PlaneGeometry(0.032, 0.12),
-    new THREE.MeshBasicMaterial({ color: 0x7a1e14 }));
-  tilak.position.set(0, 0.2, 0.126); tilak.rotation.x = -0.1; headG.add(tilak);
+  for (let t = 0; t < 3; t++) {
+    const lower = new THREE.Mesh(new THREE.ConeGeometry(0.007, 0.018, 5), boneMat);
+    lower.position.set((t - 1) * 0.018, -0.045, 0.1); jawG.add(lower);
+  }
+  // dried-blood tilak, almost lost under the ash
+  const tilak = new THREE.Mesh(new THREE.PlaneGeometry(0.028, 0.1),
+    new THREE.MeshBasicMaterial({ color: 0x4a1410 }));
+  tilak.position.set(0, 0.2, 0.118); tilak.rotation.x = -0.1; headG.add(tilak);
   const ashStreak = new THREE.Mesh(new THREE.PlaneGeometry(0.02, 0.1),
-    new THREE.MeshBasicMaterial({ color: 0xcfc4a8, transparent: true, opacity: 0.5 }));
+    new THREE.MeshBasicMaterial({ color: 0x8a806e, transparent: true, opacity: 0.3 }));
   ashStreak.position.set(0.032, 0.19, 0.127); ashStreak.rotation.x = -0.1; headG.add(ashStreak);
-  // heavy draped hood swallowing the head — face lost in shadow
-  const hoodGeo = new THREE.SphereGeometry(0.21, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62);
+  // deep cowl shell behind the skull — the face sits inside its shadow
+  const hoodGeo = new THREE.SphereGeometry(0.24, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.62);
   const hood = new THREE.Mesh(hoodGeo, clothMat);
-  hood.position.set(0, 0.1, -0.03); hood.scale.set(1.05, 1.3, 1.15); headG.add(hood);
-  // shadow veil across the face: only the pupils burn through two eye-holes
-  const veilTex = (() => {
-    const c = document.createElement('canvas'); c.width = 64; c.height = 72;
-    const x = c.getContext('2d');
-    x.fillStyle = '#000'; x.fillRect(0, 0, 64, 72);
-    x.globalCompositeOperation = 'destination-out';
-    x.beginPath(); x.arc(18, 36, 5, 0, 7); x.fill();
-    x.beginPath(); x.arc(46, 36, 5, 0, 7); x.fill();
-    x.globalCompositeOperation = 'source-over';
-    return new THREE.CanvasTexture(c);
-  })();
-  const veil = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.3),
-    new THREE.MeshBasicMaterial({ map: veilTex, transparent: true, opacity: 0.92 }));
-  veil.position.set(0, 0.1, 0.15); headG.add(veil);
+  hood.position.set(0, 0.14, -0.07); hood.scale.set(1.05, 1.4, 1.25); headG.add(hood);
+  // heavy wet hair falling over neck, shoulders and back (wired into mane sway below)
+  headG.userData.falls = [];
+  for (const [hx, hz, hw, hl] of [[-0.12, 0.1, 0.16, 0.75], [0.12, 0.1, 0.16, 0.7], [0, -0.14, 0.3, 0.95]]) {
+    const fallGeo = new THREE.PlaneGeometry(hw, hl);
+    fallGeo.translate(0, -hl / 2, 0);
+    const fall = new THREE.Mesh(fallGeo, hairMat);
+    fall.position.set(hx, 0.2, hz);
+    headG.add(fall);
+    headG.userData.falls.push({ m: fall, bx: 0.05, bz: (Math.random() - 0.5) * 0.1, ph: Math.random() * 10, sp: 0.8 + Math.random() * 0.6, amp: 0.08 });
+  }
 
   // long matted hair strands draping over the shoulders
   const mane = [];
@@ -446,6 +484,7 @@ function buildEnemy() {
     headG.add(strand);
     mane.push({ m: strand, bx: 0.06, bz: (Math.random() - 0.5) * 0.15, ph: Math.random() * 10, sp: 0.9 + Math.random() * 0.7, amp: 0.1 });
   }
+  for (const f of headG.userData.falls) mane.push(f);
   // layered tattered shroud strips (waist ring + shoulder falls)
   const shroud = [];
   for (let i = 0; i < 8; i++) {
@@ -467,10 +506,10 @@ function buildEnemy() {
     g.add(strip);
     shroud.push({ m: strip, bx: 0.06, bz: (Math.random() - 0.5) * 0.1, ph: Math.random() * 10, sp: 0.8 + Math.random() * 0.8, amp: 0.1 });
   }
-  enemyLight = new THREE.PointLight(0xff2a1a, 0, 12, 1.8);
+  enemyLight = new THREE.PointLight(0x7a1508, 0, 12, 1.8);
   enemyLight.position.y = 2.2; g.add(enemyLight);
   // faint red rim shell behind the silhouette
-  const rim = new THREE.Sprite(new THREE.SpriteMaterial({ map: W.glowTex, color: 0x5a0c0c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const rim = new THREE.Sprite(new THREE.SpriteMaterial({ map: W.glowTex, color: 0x3a0a06, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
   rim.scale.set(1.6, 2.9, 1); rim.position.set(0, 1.35, -0.25); g.add(rim);
   // dark mist coiling around the hovering lower body
   const SMK = 48;
@@ -490,13 +529,164 @@ function buildEnemy() {
   scene.add(g);
   enemy = {
     mesh: g, eyeL: eL, eyeR: eR, armL: armL.shoulder, armR: armR.shoulder, eyeGlowL: egL, eyeGlowR: egR, rim, smoke, smokeGeo: smkGeo, smokeSeed: smkSeed,
-    headG, jaw: jawG, elbowL: armL.elbow, elbowR: armR.elbow, torsoG, ribs, shroud, mane,
+    headG, jaw: jawG, elbowL: armL.elbow, elbowR: armR.elbow, torsoG, ribs, shroud, mane, hips,
     tiltT: 2, tiltTarget: new THREE.Vector3(), tiltSnap: 3, reachAmt: 0,
     state: 'dormant', pos: new THREE.Vector3(0, 0, -26),
     target: new THREE.Vector3(), speed: 3.1,
     visibleT: 0, stareT: 0, chaseT: 0, cooldown: 20, bob: 0,
-    enraged: false,
+    enraged: false, modelHolder: null, modelLoaded: false, trishul: null,
+    bones: null, skinMesh: null, walkPh: 0, walkAmp: 0, atkT: -1, atkCd: 0, atkHit: false, stareAmt: 0,
   };
+  loadDemonModel(g);
+}
+
+// Pixal3D demon GLB (src/models/demon.glb — optimized: 155k tris, vertex-color bake
+// from the confetti atlas, ground at y=0, height 0.9287). Procedural body above is
+// the instant fallback; when the GLB arrives it swaps in and the procedural parts
+// hide (their refs stay valid so all updateEnemy animation code keeps running).
+function loadDemonModel(g) {
+  try {
+    new GLTFLoader().load('src/models/demon.glb', gltf => {
+      try { attachDemonModel(g, gltf.scene); } catch (ignored) {}
+    }, undefined, () => {});
+  } catch (ignored) {}
+}
+function buildTrishul() {
+  const iron = new THREE.MeshStandardMaterial({ color: 0x5d4c39, roughness: 0.5, metalness: 0.9 });
+  const t = new THREE.Group();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.023, 1.95, 8), iron);
+  shaft.position.y = 0.22; shaft.castShadow = true; t.add(shaft);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.07, 8), iron);
+  collar.position.y = 1.08; t.add(collar);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.034, 0.034), iron);
+  bar.position.y = 1.2; t.add(bar);
+  const center = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.48, 8), iron);
+  center.position.y = 1.42; center.castShadow = true; t.add(center);
+  for (const s of [-1, 1]) {
+    const prong = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.32, 8), iron);
+    prong.position.set(s * 0.125, 1.33, 0); prong.rotation.z = -s * 0.1; prong.castShadow = true; t.add(prong);
+    const link = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.13, 0.02), iron);
+    link.position.set(s * 0.125, 1.24, 0); t.add(link);
+  }
+  const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), iron);
+  pommel.position.y = -0.78; t.add(pommel);
+  return t;
+}
+// Procedural humanoid rig for the one-piece GLB mesh (bind pose = GLB local space,
+// front -Z, ground y=0, height 0.9287). Flat bone order = skinIndex order:
+// 0 hips, 1 spine, 2 neck, 3/4 upperArm+fore (+X, anatomical right: trishul arm),
+// 5/6 upperArm+fore (-X), 7/8/9 thigh+shin+ankle (+X), 10/11/12 thigh+shin+ankle (-X).
+function buildDemonBones() {
+  const mk = (x, y, z) => { const b = new THREE.Bone(); b.position.set(x, y, z); return b; };
+  const hips = mk(0, 0.52, 0);
+  const spine = mk(0, 0.10, -0.002); hips.add(spine);
+  const neck = mk(0, 0.12, -0.003); spine.add(neck);
+  const uPX = mk(0.115, 0.095, 0); spine.add(uPX);
+  const fPX = mk(0.085, -0.195, -0.008); uPX.add(fPX);
+  const uNX = mk(-0.115, 0.095, 0); spine.add(uNX);
+  const fNX = mk(-0.085, -0.195, -0.008); uNX.add(fNX);
+  const tPX = mk(0.055, -0.01, 0); hips.add(tPX);
+  const sPX = mk(0.005, -0.24, -0.005); tPX.add(sPX);
+  const aPX = mk(0.005, -0.215, 0.01); sPX.add(aPX);
+  const tNX = mk(-0.055, -0.01, 0); hips.add(tNX);
+  const sNX = mk(-0.005, -0.24, -0.005); tNX.add(sNX);
+  const aNX = mk(-0.005, -0.215, 0.01); sNX.add(aNX);
+  const flat = [hips, spine, neck, uPX, fPX, uNX, fNX, tPX, sPX, aPX, tNX, sNX, aNX];
+  const V3 = (x, y, z) => ({ x, y, z });
+  // [segmentA, segmentB, sigma] per bone — soft distance-based skin weights
+  const segments = [
+    [V3(0, 0.40, 0), V3(0, 0.56, 0), 0.075],
+    [V3(0, 0.56, 0), V3(0, 0.72, -0.004), 0.062],
+    [V3(0, 0.72, -0.004), V3(0, 0.87, -0.015), 0.058],
+    [V3(0.115, 0.715, -0.002), V3(0.20, 0.52, -0.01), 0.048],
+    [V3(0.20, 0.52, -0.01), V3(0.215, 0.355, -0.06), 0.042],
+    [V3(-0.115, 0.715, -0.002), V3(-0.20, 0.52, -0.01), 0.048],
+    [V3(-0.20, 0.52, -0.01), V3(-0.215, 0.355, -0.06), 0.042],
+    [V3(0.055, 0.51, 0), V3(0.06, 0.27, -0.005), 0.052],
+    [V3(0.06, 0.27, -0.005), V3(0.065, 0.055, 0.005), 0.044],
+    [V3(0.065, 0.055, 0.005), V3(0.065, 0.025, -0.075), 0.032],
+    [V3(-0.055, 0.51, 0), V3(-0.06, 0.27, -0.005), 0.052],
+    [V3(-0.06, 0.27, -0.005), V3(-0.065, 0.055, 0.005), 0.044],
+    [V3(-0.065, 0.055, 0.005), V3(-0.065, 0.025, -0.075), 0.032],
+  ];
+  return { flat, root: hips, segments, byName: { hips, spine, neck, upperArmPX: uPX, forePX: fPX, upperArmNX: uNX, foreNX: fNX, thighPX: tPX, shinPX: sPX, anklePX: aPX, thighNX: tNX, shinNX: sNX, ankleNX: aNX } };
+}
+function addSkinWeights(geo, segments) {
+  const pos = geo.attributes.position;
+  const n = pos.count;
+  const idx = new Uint16Array(n * 4), wts = new Float32Array(n * 4);
+  const cand = [];
+  for (let i = 0; i < n; i++) {
+    const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+    cand.length = 0;
+    for (let b = 0; b < segments.length; b++) {
+      const a = segments[b][0], c = segments[b][1], sig = segments[b][2];
+      const abx = c.x - a.x, aby = c.y - a.y, abz = c.z - a.z;
+      const apx = px - a.x, apy = py - a.y, apz = pz - a.z;
+      const len2 = abx * abx + aby * aby + abz * abz;
+      let t = len2 > 0 ? (apx * abx + apy * aby + apz * abz) / len2 : 0;
+      t = t < 0 ? 0 : (t > 1 ? 1 : t);
+      const dx = apx - abx * t, dy = apy - aby * t, dz = apz - abz * t;
+      const d2 = dx * dx + dy * dy + dz * dz;
+      cand.push([b, Math.pow(Math.exp(-d2 / (sig * sig)), 1.35)]);
+    }
+    cand.sort((p, q) => q[1] - p[1]);
+    let sum = 0;
+    for (let k = 0; k < 4; k++) sum += cand[k][1];
+    if (sum <= 1e-9) { idx[i * 4] = 0; wts[i * 4] = 1; continue; }
+    for (let k = 0; k < 4; k++) { idx[i * 4 + k] = cand[k][0]; wts[i * 4 + k] = cand[k][1] / sum; }
+  }
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(idx, 4));
+  geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(wts, 4));
+}
+function attachDemonModel(g, sceneModel) {
+  const holder = new THREE.Group();
+  holder.name = 'demonModel';
+  let srcMesh = null;
+  sceneModel.traverse(o => { if (o.isMesh && !srcMesh) srcMesh = o; });
+  if (!srcMesh) return;
+  const geo = srcMesh.geometry.clone();
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox;
+  const rig = buildDemonBones();
+  addSkinWeights(geo, rig.segments);
+  const mat = srcMesh.material && srcMesh.material.clone ? srcMesh.material.clone()
+    : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0 });
+  mat.vertexColors = true; mat.roughness = 0.88; mat.metalness = 0; mat.needsUpdate = true;
+  const skinMesh = new THREE.SkinnedMesh(geo, mat);
+  skinMesh.castShadow = true;
+  skinMesh.frustumCulled = false;
+  skinMesh.add(rig.root);
+  skinMesh.updateMatrixWorld(true);
+  skinMesh.bind(new THREE.Skeleton(rig.flat));
+  const sc = 2.45 / Math.max(0.001, bb.max.y - bb.min.y);
+  skinMesh.scale.setScalar(sc);
+  skinMesh.position.set(-(bb.min.x + bb.max.x) / 2 * sc, -bb.min.y * sc, -(bb.min.z + bb.max.z) / 2 * sc);
+  skinMesh.rotation.y = Math.PI; // GLB faces -Z; game enemies face +Z
+  holder.add(skinMesh);
+  // ember eye-glow rides the neck bone so it tracks head tilts
+  const glowProto = new THREE.SpriteMaterial({ map: W.glowTex, color: 0xff2812, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false });
+  const gs = 0.085 / sc;
+  const glowL = new THREE.Sprite(glowProto.clone()); glowL.scale.set(gs, gs, 1); glowL.position.set(-0.021, 0.045, -0.082); rig.byName.neck.add(glowL);
+  const glowR = new THREE.Sprite(glowProto.clone()); glowR.scale.set(gs, gs, 1); glowR.position.set(0.021, 0.045, -0.082); rig.byName.neck.add(glowR);
+  // trishul gripped in the anatomical-right forearm: rides every swing and strike
+  const trishul = buildTrishul();
+  trishul.position.set(0.008, -0.145, -0.055);
+  trishul.rotation.z = 0.05;
+  trishul.scale.setScalar(1 / sc);
+  rig.byName.forePX.add(trishul);
+  g.add(holder);
+  // hide the procedural body; keep light / rim / smoke / new model
+  for (const ch of [...g.children]) {
+    if (ch === holder || ch === enemyLight || ch === enemy.rim || ch === enemy.smoke) continue;
+    ch.visible = false;
+  }
+  enemy.modelHolder = holder;
+  enemy.modelLoaded = true;
+  enemy.bones = rig.byName;
+  enemy.skinMesh = skinMesh;
+  enemy.trishul = trishul;
+  enemy.eyeGlowL = glowL; enemy.eyeGlowR = glowR;
 }
 
 
@@ -554,28 +744,28 @@ function buildInteractables() {
       S.hasLantern = true; W.props.lanternPickup.visible = false;
       if (W.props.lanternGlow) W.props.lanternGlow.intensity = 0;
       audio.diya(); toast('Kerosene Lantern found — F for high/low flame, R to refill');
-      subtitle('Grandfather’s lantern. The glass is still warm, as if someone set it down moments ago.', 3600);
-      objective('Read Grandfather’s diary on the wall (the 3 rules)');
+      subtitle("Grandfather's lantern… still warm. As if it went out only moments ago.", 3600);
+      objective("Read Grandfather's diary on the wall (the 3 Rules)");
     });
 
-  addInter('diary', 0, 6.7, 2.8, () => S.readDiary ? 'Read the Diary again' : 'Read the Diary — the 3 rules',
+  addInter('diary', 0, 6.7, 2.8, () => S.readDiary ? 'Read the Diary again' : 'Read the Diary — the 3 Rules',
     () => {
-      openNote("Grandfather’s Diary — The 3 Rules",
-`Raghav,
+      openNote("GRANDFATHER'S DIARY — THE 3 RULES",
+`My boy Raghav,
 
-If you are reading this, I am gone, and the watch over Peepalgaon falls to you.
+If you are reading this, I am gone — and the watch over Peepalgaon is yours now.
 
-In 1960, my father let a greedy occultist begin a rite beneath the Peepal Tree. It was halted halfway. He died that night, yet never left the grounds. He rose as a <b>Brahmarakshas</b>.
+In 1960, my father let a greedy occultist perform a rite beneath the Peepal Tree. It was left unfinished. He died — and yet he never left. He rose as a <b>Brahmarakshas</b>.
 
-Every new-moon night since, I kept him inside the cellar. Not freed—only held.
+Every new-moon night I held him in the cellar. Not freed — only <i>caged</i>.
 
-The 3 rules—do not break them:
+THE 3 RULES — never forget them:
 
 1. If a familiar voice calls your name from behind, <b>do not turn around</b>.
-2. <b>Never let the lantern die.</b> In total darkness, it stops whispering and begins to hunt.
-3. <b>Keep the courtyard lamp lit.</b> It is the only threshold it cannot cross. If the flame goes out, it is already inside.
+2. <b>Never let the lantern die.</b> In the dark, it stops whispering and starts hunting.
+3. <b>Keep the courtyard lamp lit — it is the only boundary it cannot cross.</b> If the lamp dies, know that it is already inside.
 
-Find the 4 Copper Coins (Kitchen, Prayer Room, Cellar, Roof) and the true <b>Book of Mantras</b>. Shatter the urn beneath the Peepal Tree.
+Find the 4 Copper Coins (Kitchen, Prayer Room, Cellar, Roof) and the true <b>Book of Mantras</b>. The urn beneath the Peepal Tree must be shattered.
 
 — Grandfather`);
       if (!S.readDiary) {
@@ -584,30 +774,30 @@ Find the 4 Copper Coins (Kitchen, Prayer Room, Cellar, Roof) and the true <b>Boo
       }
     });
 
-  addInter('radio', -4.4, 8.2, 2.2, () => 'Old radio — play',
+  addInter('radio', -4.4, 8.2, 2.2, () => 'Old radio — play it',
     () => {
       stopRadioGhost();
       if (!S.radioHeard) {
         S.radioHeard = true;
         audio.radioBhajan(true, { x: -4.4, y: 1.4, z: 8.2 }); W.radioLight.intensity = 1.5;
-        subtitle('A 1960s hymn crackles through the speaker.', 4200);
+        subtitle('RADIO: …a 1960s hymn… “Om jai…” — so impossibly old…', 4200);
         setTimeout(() => {
           audio.radioBhajan(false);
-          subtitle('The tape is running backwards.', 3600);
+          subtitle('…why is it playing… backwards…?!', 3600);
           audio.sting(false);
           damageSanity(12);
         }, 8000);
         setTimeout(() => { W.radioLight.intensity = 0; }, 17000);
-        objective('Pots are clattering in the Kitchen');
-      } else { audio.radioBhajan(false, { x: -4.4, y: 1.4, z: 8.2 }); audio.sting(false); damageSanity(6); subtitle('The radio switched itself back on.', 2500); }
+        objective('Did the radio just speak? Pots are clattering in the Kitchen…');
+      } else { audio.radioBhajan(false, { x: -4.4, y: 1.4, z: 8.2 }); audio.sting(false); damageSanity(6); subtitle('The radio switched itself on…', 2500); }
     });
 
   // coins
   const coinNote = {
-    rasoi: 'The Kitchen coin. The stove is still warm.',
-    pooja: 'The Prayer Room coin. The bell rings on its own.',
-    tahkhana: 'The Cellar coin. Chains are shifting in the dark.',
-    chhat: 'The Roof coin. Someone was standing in the courtyard below—now the tiles are empty.'
+    rasoi: 'The Kitchen coin! The stove is still warm… who lit it?',
+    pooja: 'The Prayer Room coin! The bell is ringing on its own…',
+    tahkhana: 'The Cellar coin! The chains are swaying…',
+    chhat: 'The Roof coin! Someone was standing in the courtyard below… and now is gone.'
   };
   for (const id of ['rasoi', 'pooja', 'tahkhana', 'chhat']) {
     const p = { rasoi: [12, 4.2], pooja: [-3.8, -13], tahkhana: [-10.5, 4.5], chhat: [4.5, -13] }[id];
@@ -615,11 +805,11 @@ Find the 4 Copper Coins (Kitchen, Prayer Room, Cellar, Roof) and the true <b>Boo
       () => {
         S.coinFlags[id] = true; S.coins++;
         const c = W.coins[id]; c.taken = true; c.group.visible = false;
-        audio.coin(); toast(`Copper Coin ${S.coins}/4 — ${({rasoi:'Kitchen',pooja:'Prayer Room',tahkhana:'Cellar',chhat:'Roof'})[id]}`);
+        audio.coin(); toast(`Copper Coin ${S.coins}/4 — ${({rasoi:'KITCHEN',pooja:'PRAYER ROOM',tahkhana:'CELLAR',chhat:'ROOF'})[id]}`);
         subtitle(coinNote[id], 3800);
         enemyCooldownShave(); scareAfterCoin(id);
-        if (S.coins >= 4 && !S.hasPothi) objective('All 4 coins found — find the Book of Mantras in the Cellar (needs the Iron Key)');
-        else if (S.coins >= 4 && S.hasPothi) objective('At 4:00 AM the Peepal door opens — shatter the Urn');
+        if (S.coins >= 4 && !S.hasPothi) objective("All 4 coins found! Now find the Book of Mantras (Cellar — you'll need the Iron Key)");
+        else if (S.coins >= 4 && S.hasPothi) objective('Everything is ready! At 4 AM the Peepal door opens — go shatter the Urn');
         else objective(`Coins: ${S.coins}/4 — keep searching`);
       }, { roof: id === 'chhat' });
   }
@@ -629,7 +819,7 @@ Find the 4 Copper Coins (Kitchen, Prayer Room, Cellar, Roof) and the true <b>Boo
       addInter('oil' + i, x, z, 1.8, () => 'Pick up the kerosene can',
       () => {
         S.oilCans++; hideNearestMesh(W.oilMeshes, x, z);
-        audio.coin(); toast(`Kerosene can collected (${S.oilCans}) — press R to refill`);
+        audio.coin(); toast(`Kerosene can found (${S.oilCans}) — press R to refill the lantern`);
       });
   });
   // vibhuti
@@ -637,71 +827,71 @@ Find the 4 Copper Coins (Kitchen, Prayer Room, Cellar, Roof) and the true <b>Boo
       addInter('vib' + i, x, z, 1.8, () => 'Take the Sacred Ash',
       () => {
         S.vibhuti++; hideNearestMesh(W.vibhutiMeshes, x, z);
-        toast(`Sacred Ash collected (×${S.vibhuti}) — press G to draw a ward`);
+        toast(`Sacred Ash found (×${S.vibhuti}) — press G to draw a warding line`);
       });
   });
 
   addInter('trunk', -3, -13, 2.4, () => S.hasKey ? null : 'Open the Trunk (Roof)',
     () => {
       S.hasKey = true; W.props.ironKey.visible = false;
-      audio.door(); toast('Iron Key found — opens the Cellar hidden door');
-      subtitle('Inside the trunk: an iron key and a torn note reading "Never open it."', 4200);
-      objective('Use the Iron Key on the Cellar’s hidden door');
+      audio.door(); toast("Iron Key found! It should open the Cellar's hidden door");
+      subtitle("Inside the trunk: Grandfather's old iron lock and key… and a scrap of paper: “never open it”.", 4200);
+      objective("Use the Iron Key on the Cellar's hidden door");
     }, { roof: true });
 
   addInter('hidden', -10.5, -0.9, 2.2, () => {
-    if (!S.hasKey) return 'Hidden door — needs the Iron Key';
+    if (!S.hasKey) return "Hidden door — needs the Iron Key";
     if (W.doors.hidden.target > 0.5) return null;
     return 'Open the hidden door';
   }, () => {
-    if (!S.hasKey) { subtitle('Sealed. Something scratches from the other side. You need the Iron Key.', 3200); audio.door(); return; }
+    if (!S.hasKey) { subtitle("Sealed… something is scratching from inside. You need the Iron Key.", 3200); audio.door(); return; }
     W.doors.hidden.target = 1;
     doorBlockers.forEach(b => { if (b.doorId === 'hidden') b.enabled = false; });
     audio.doorCreak(true, { x: -10.5, y: 1.2, z: -0.9 }, 1.4); audio.sting(false);
     W.props.pothi.visible = true; W.props.secretDiary.visible = true;
-    subtitle('The door swings open. Shallow breathing drifts out from the dark.', 3600);
-    objective('Take the Book of Mantras and the black page from the hidden room');
+    subtitle('The door swings open… something is breathing inside.', 3600);
+    objective('Take the Book of Mantras from the hidden room — and that black page too');
   });
 
   addInter('pothi', -10.5, -1.7, 2.0, () => S.hasPothi ? null : 'Take the Book of Mantras',
     () => {
       S.hasPothi = true; W.props.pothi.visible = false;
-      audio.mantra(); toast('Book of Mantras found');
-      subtitle('The Peepal Urn verse. The air cools as you turn the page.', 3800);
-      if (S.coins >= 4) objective('At 4:00 AM the Peepal door opens — shatter the Urn');
-      else objective(`Book found — Coins: ${S.coins}/4`);
+      audio.mantra(); toast('The true Book of Mantras found!');
+      subtitle('The “Peepal Urn verse”… the air turns heavy as you read.', 3800);
+      if (S.coins >= 4) objective('All ready! At 4 AM the Peepal door opens');
+      else objective(`Book found! Coins: ${S.coins}/4`);
     });
 
   addInter('secretdiary', -10.5, -2.0, 2.0, () => S.secretFound ? null : 'Read the black page',
     () => {
       S.secretFound = true;
-      openNote("The Black Page — The Occultist’s Truth",
+      openNote("THE BLACK PAGE — THE OCCULTIST'S TRUTH",
 `New-moon night, 1960.
 
-The priest warned me never to halt the rite halfway.
-I stopped it anyway. I bound his soul inside the urn beneath the tree
-and locked it in the cellar, so the village would call me the Watchman instead of a murderer.
+The priest warned me — “never halt the rite halfway.”
+But I halted it. I sealed his soul inside the urn beneath the tree
+and caged it in the cellar — so the village would call me the <i>Watchman</i>, not the <i>murderer</i>.
 
-I was the occultist.
+I was the occultist all along.
 The priest was my elder brother.
 
-Every new-moon watch was never a penance—it was my sentence.
+Every new-moon rite was never a deliverance — it was my <i>punishment</i>.
 
-If you are reading this, shatter the urn.
-Do not forgive me.
+My boy, if you are reading this — shatter the urn.
+And never forgive me.
 
-— Grandfather`);
+— Grandfather (the Occultist)`);
       audio.sting(true); damageSanity(15);
-      toast('Truth uncovered — Grandfather was the occultist');
+      toast("THE TRUTH — Grandfather was the occultist!");
     });
 
-  addInter('diya', 0, 1.25, 2.6, () => S.diyaLit ? 'Clay Lamp — Basil Courtyard (save and calm)' : 'The lamp is out — relight it',
+  addInter('diya', 0, 1.25, 2.6, () => S.diyaLit ? 'Clay Lamp — Basil Courtyard (save + calm)' : 'The lamp has GONE OUT — relight it!',
     () => {
       if (!S.diyaLit) {
-        if (S.oil < 10 && !S.hasLantern) { subtitle('No oil left. Only the dark remains.', 2500); return; }
+        if (S.oil < 10 && !S.hasLantern) { subtitle('No oil left… the dark is all you have.', 2500); return; }
         S.diyaLit = true; S.oil = Math.max(0, S.oil - 8);
-        audio.diya(); toast('Lamp relit — mind steadied and game saved');
-        subtitle('The flame catches. The basil scent returns for a few quiet heartbeats.', 3200);
+        audio.diya(); toast('The lamp is lit — mind steadied + game saved');
+        subtitle('As the lamp catches, the basil breathes its scent. For a few heartbeats… peace.', 3200);
       } else {
         audio.diya();
         S.sanity = Math.min(100, S.sanity + 25);
@@ -710,14 +900,14 @@ Do not forgive me.
     });
 
   addInter('chulha', 12, 4.2, 2.0, () => 'Inspect the stove', () => {
-    subtitle('The smell of ash hangs in the air, yet the stove is cold. The pots still rattle.', 3600);
+    subtitle('The reek of burning… yet the stove is cold. The pots are still trembling.', 3600);
     audio.bartan({ x: 12, y: 1.2, z: 4.2 }); damageSanity(5);
   });
 
   addInter('kalash', 0, -24.2, 3.2, () => {
     if (S.kalashBroken) return null;
-    if (S.coins < 4 || !S.hasPothi) return 'The Urn — needs 4 coins and the Book';
-    return 'Shatter the Urn — hold E';
+    if (S.coins < 4 || !S.hasPothi) return 'The Urn — (needs 4 coins + the Book)';
+    return 'SHATTER THE URN — hold E';
   }, () => { /* hold logic in loop */ });
 }
 
@@ -757,8 +947,8 @@ function closeGate(silent) {
     audio.door(); W.flash(); audio.flashThunder(0.6);
     document.body.classList.add('cine');
     setTimeout(() => document.body.classList.remove('cine'), 2200);
-    subtitle('The main gate slammed shut on its own.', 4200);
-    toast('The gate is sealed until 6:00 AM');
+    subtitle("WHAM!! The mansion's main gate… just slammed SHUT on its own!", 4200);
+    toast("The gate is sealed! You're here until 6 AM.");
     objective('Search the 5 rooms of the mansion for 4 Copper Coins');
   }
 }
@@ -884,20 +1074,20 @@ function bindInputs() {
   });
 }
 function toggleLantern() {
-  if (!S.hasLantern) { subtitle('Pick up the Lantern first in the courtyard.', 2200); return; }
-  if (S.oil <= 0) { subtitle('Out of oil. Find a kerosene can and press R.', 2600); return; }
+  if (!S.hasLantern) { subtitle('Pick up the Lantern first (courtyard).', 2200); return; }
+  if (S.oil <= 0) { subtitle('Out of oil! Find a can (press R to refill).', 2600); return; }
   S.lanternHigh = !S.lanternHigh;
-  toast(S.lanternHigh ? 'Lantern high — burns oil faster' : 'Lantern low — saves oil, shorter reach');
+  toast(S.lanternHigh ? 'Lantern HIGH — burns oil fast' : 'Lantern LOW — save oil, but danger creeps closer');
 }
 function pourOil() {
   if (!S.hasLantern) return;
-  if (S.oilCans <= 0) { subtitle('No kerosene cans left. Search the Storeroom and other rooms.', 2800); return; }
+  if (S.oilCans <= 0) { subtitle('No kerosene cans — search the Storeroom and the other rooms.', 2800); return; }
   if (S.oil > 92) { subtitle('The lantern is already full.', 2000); return; }
   S.oilCans--; S.oil = Math.min(100, S.oil + 60);
   audio.diya(); toast(`Oil refilled — ${Math.round(S.oil)}%`);
 }
 function placeVibhuti() {
-  if (S.vibhuti <= 0) { subtitle('Out of Sacred Ash. Look for the white pouches.', 2600); return; }
+  if (S.vibhuti <= 0) { subtitle('Out of Sacred Ash! Look for the white pouches.', 2600); return; }
   S.vibhuti--;
   const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
   const bx = player.pos.x + fx * 1.2, bz = player.pos.z + fz * 1.2;
@@ -908,11 +1098,11 @@ function placeVibhuti() {
   g.rotation.y = player.yaw;
   scene.add(g);
   S.barriers.push({ x: bx, z: bz, mesh: g, until: performance.now() / 1000 + 22 });
-  audio.diya(); toast('Ash ward drawn — 22 seconds of protection');
-  subtitle('Iron and ash. That is what keeps it back.', 2800);
+  audio.diya(); toast('Ash ward drawn! 22 seconds of protection');
+  subtitle('“Iron and ash — that is what it fears…” Grandfather was right.', 2800);
 }
 function showHelp() {
-  subtitle('Objective: ' + ($('objectiveEl')?.textContent || ''), 4000);
+  subtitle('OBJECTIVE: ' + ($('objectiveEl')?.textContent || ''), 4000);
   toast(`Oil ${Math.round(S.oil)}% • Cans ×${S.oilCans} • Ash ×${S.vibhuti} • Coins ${S.coins}/4 • M map`);
 }
 
@@ -1000,15 +1190,15 @@ function die(why) {
   // sting + shell-shock already fired in damageHP right before die()
   audio.chaseStop(); audio.heartbeatStop();
   jumpscareFace(2200);
-  setTimeout(() => endGame('death', 'The New Watchman', why + '\n\nBy morning the bridge stood repaired, but Raghav never crossed the mansion threshold. Villagers say that on new-moon nights, a voice still calls his name from the courtyard. He keeps the watch now.'), 2300);
+  setTimeout(() => endGame('death', 'THE NEW WATCHMAN', why + '\n\nBy morning the bridge stood repaired. But Raghav never crossed the mansion threshold. The villagers say — every new-moon night, someone calls out \u201cRaghav\u2026 Raghav\u2026\u201d He keeps the watch now.'), 2300);
 }
 function jumpscareFace(ms = 1200) {
-  // fullscreen terror face: black + stark eyes + shake
+  // fullscreen terror face: black + red eyes + shake
   const d = document.createElement('div');
-  d.style.cssText = 'position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;';
+  d.style.cssText = 'position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;';
   // aislop-ignore-next-line security/innerhtml -- static jumpscare markup, no user input
-  d.innerHTML = `<svg width="140" height="80" viewBox="0 0 140 80" fill="none" aria-hidden="true"><ellipse cx="38" cy="40" rx="14" ry="8" fill="#e5484d"/><ellipse cx="102" cy="40" rx="14" ry="8" fill="#e5484d"/><circle cx="38" cy="40" r="3" fill="#000"/><circle cx="102" cy="40" r="3" fill="#000"/></svg>
-    <div style="color:#e5484d;font-family:Georgia,serif;font-size:30px;font-weight:500">You looked back</div>`;
+  d.innerHTML = `<div style="display:flex;gap:70px"><div style="width:24px;height:24px;border-radius:50%;background:#ff1a1a;box-shadow:0 0 34px 14px rgba(255,0,0,.85)"></div><div style="width:24px;height:24px;border-radius:50%;background:#ff1a1a;box-shadow:0 0 34px 14px rgba(255,0,0,.85)"></div></div>
+    <div style="color:#ff2e2e;font-size:34px;letter-spacing:3px;font-weight:bold">YOU LOOKED BACK…</div>`;
   document.body.appendChild(d);
   document.body.style.animation = 'none';
   d.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-14px,8px)' }, { transform: 'translate(12px,-10px)' }, { transform: 'translate(0,0)' }], { duration: 400, iterations: 4 });
@@ -1047,7 +1237,7 @@ function scareAfterCoin(id) {
       spawnEnemyAt(0, 3);
       enemy.state = 'stare'; enemy.visibleT = 4;
       audio.ghostStinger({ x: 0, y: 1.8, z: 3 });
-      subtitle('Down in the courtyard. Something is standing by the basil.', 3600);
+      subtitle('Look down… in the courtyard… IT is standing there!!', 3600);
       damageSanity(12);
     }, 800);
   }
@@ -1055,8 +1245,8 @@ function scareAfterCoin(id) {
   if (S.coins === 2 && S.diyaLit) {
     setTimeout(() => {
       S.diyaLit = false;
-      subtitle('The courtyard lamp has gone out. Relight it before it crosses inside.', 4200);
-      toast('Courtyard lamp out — return and press E');
+      subtitle('The courtyard lamp has GONE OUT!! Relight it — it is coming inside!', 4200);
+      toast('LAMP OUT — run to the courtyard, press E!');
       W.flash(); audio.flashThunder(0.5);
       audio.deadSilence(1.0); audio.sting(false);
     }, 4000);
@@ -1101,9 +1291,9 @@ function microDoorSlam() {
   const d = W.doors[id];
   d.target = 1; // flinch open…
   setTimeout(() => { d.target = 0; audio.doorSlam(p); }, 450); // …then slam shut
-  subtitle('Somewhere down the hall, a door slammed shut.', 3000);
+  subtitle('WHAM!! Somewhere far away, a door… just shut itself.', 3000);
   damageSanity(3);
-  toast('A door slammed in the house');
+  toast('…where did that sound come from?');
 }
 function spawnSilhouette() {
   // brief figure peeking from a nearby doorway; vanishes in lantern light
@@ -1144,7 +1334,7 @@ function updateSilhouette(dt) {
   if ((lit && S.lanternHigh && dy < 0.35 && dist < 12) || silMesh.t <= 0) {
     scene.remove(g);
     silMesh = null;
-    subtitle('Someone was in the doorway. The lantern beam cleared it.', 2800);
+    subtitle('…someone was there… the moment the lantern touched it, gone!', 2800);
     return;
   }
   // subtle sway while it watches
@@ -1158,9 +1348,9 @@ function startRadioGhost() {
   const pos = { x: -4.4, y: 1.4, z: 8.2 };
   audio.radioStatic(pos, 1.6);
   setTimeout(() => { audio.radioBhajan(false, pos); W.radioLight.intensity = 1.2; }, 1400);
-  subtitle('The radio switched itself on. The tape is running backwards.', 3600);
+  subtitle('RADIO: …the radio switched itself on… playing backwards…', 3600);
   damageSanity(5);
-  toast('The radio is playing on its own — press E to stop it');
+  toast('RADIO: The radio is playing on its own — go switch it off (E)');
 }
 function stopRadioGhost() {
   if (S.radioGhost) { S.radioGhost = null; W.radioLight.intensity = 0; }
@@ -1256,7 +1446,7 @@ function applyQuality(q, silent) {
   sizePost();
   scene?.traverse?.(o => { if (o.material) o.material.needsUpdate = true; });
   window.__paintQ?.();
-  if (!silent) toast(q === 'ps1' ? '1994 Retro mode' : q === 'perf' ? 'Performance mode' : 'High quality');
+  if (!silent) toast(q === 'ps1' ? '1994 mode — retro PS1 look!' : q === 'perf' ? 'Performance mode' : 'High quality');
 }
 function togglePause(show) {
   if (!S.started || S.ended || S.dead) return;
@@ -1291,7 +1481,11 @@ function updateEnemy(dt) {
   const eyeY = (player.onRoof ? 3.35 : 0);
   enemy.mesh.position.y += ((eyeY) - enemy.mesh.position.y) * Math.min(1, dt * 2);
   // face player
-  enemy.mesh.lookAt(player.pos.x, enemy.mesh.position.y + 1.4, player.pos.z);
+  // smooth human-like turning (slow creepy pivot in stare, quick whip-turn in chase)
+  _turnDummy.position.copy(enemy.mesh.position);
+  _turnDummy.lookAt(player.pos.x, enemy.mesh.position.y + 1.4, player.pos.z);
+  const turnRate = enemy.state === 'stare' ? 1.5 : (enemy.state === 'chase' ? 4.5 : 2.6);
+  enemy.mesh.quaternion.slerp(_turnDummy.quaternion, 1 - Math.exp(-dt * turnRate));
   enemy.mesh.position.y += Math.sin(enemy.bob * 3) * dt * 0.15;
   // uncanny procedural animation (visual only — AI state untouched)
   const chasing = enemy.state === 'chase';
@@ -1319,10 +1513,89 @@ function updateEnemy(dt) {
   // clawed arms hang swaying, slowly reaching forward when chasing
   enemy.reachAmt += ((chasing ? 1 : 0) - enemy.reachAmt) * Math.min(1, dt * 1.5);
   const ra = enemy.reachAmt, sway = Math.sin(enemy.bob * 1.7) * 0.08;
-  enemy.armL.rotation.set(-0.9 * ra + sway, 0, 0.12 + ra * 0.15);
-  enemy.armR.rotation.set(-0.9 * ra - sway, 0, -0.12 - ra * 0.15);
-  if (enemy.elbowL) { enemy.elbowL.rotation.x = -0.25 - ra * 0.5; enemy.elbowR.rotation.x = -0.25 - ra * 0.5; }
+  // limping gait: asymmetric swing, short right step, ankle compensation keeps feet flat
+  const walking = chasing && dist > 1.6;
+  const wp = enemy.bob * (walking ? 6.5 : 1.5);
+  const limp = walking ? 1 : 0;
+  if (enemy.hips) {
+    enemy.hips[0].hip.rotation.x = 0.3 * limp * Math.sin(wp);
+    enemy.hips[1].hip.rotation.x = 0.19 * limp * Math.sin(wp + Math.PI * 0.85);
+    enemy.hips[0].knee.rotation.x = Math.max(0, -Math.sin(wp - 0.7)) * 0.55 * limp;
+    enemy.hips[1].knee.rotation.x = Math.max(0, -Math.sin(wp + Math.PI * 0.85 - 0.7)) * 0.4 * limp;
+    enemy.hips[0].ankle.rotation.x = -(enemy.hips[0].hip.rotation.x + enemy.hips[0].knee.rotation.x) * 0.7;
+    enemy.hips[1].ankle.rotation.x = -(enemy.hips[1].hip.rotation.x + enemy.hips[1].knee.rotation.x) * 0.7;
+  }
+  if (enemy.torsoG) enemy.torsoG.rotation.z = 0.05 * limp * Math.sin(wp) + 0.02 * Math.sin(enemy.bob * 0.8);
+  if (enemy.headG && limp) enemy.headG.rotation.x += Math.sin(wp) * 0.02;
+  enemy.armL.rotation.set(-0.9 * ra + sway - 0.22 * limp * Math.sin(wp + Math.PI), 0, 0.12 + ra * 0.15);
+  enemy.armR.rotation.set(-0.9 * ra - sway - 0.22 * limp * Math.sin(wp), 0, -0.12 - ra * 0.15);
+  if (enemy.elbowL) { enemy.elbowL.rotation.x = -0.25 - ra * 0.5 - limp * 0.15; enemy.elbowR.rotation.x = -0.25 - ra * 0.5 - limp * 0.15; }
   if (enemy.jaw) enemy.jaw.rotation.x = 0.3 + ra * 0.45 + Math.max(0, br) * 0.05; // jaw drops as it closes in
+  // GLB model body language (one-piece mesh: lean, limp-sway, breathe whole-body)
+  if (enemy.modelHolder) {
+    const mh = enemy.modelHolder;
+    mh.scale.set(1 + br * 0.012, 1 + br * 0.008, 1 + br * 0.012);
+    mh.rotation.x = 0.04 + ra * 0.1 + (limp ? Math.sin(wp) * 0.02 : Math.sin(enemy.bob * 0.9) * 0.015) + enemy.headG.rotation.x * 0.18;
+    mh.rotation.z = (limp ? Math.sin(wp) * 0.035 : Math.sin(enemy.bob * 0.8) * 0.02) + enemy.headG.rotation.z * 0.22;
+    mh.position.y = limp ? Math.abs(Math.sin(wp)) * 0.045 : Math.sin(enemy.bob * 1.3) * 0.02;
+    if (enemy.trishul) {
+      enemy.trishul.rotation.x = Math.sin(enemy.bob * 1.7) * 0.04; // grip lag on the forearm bone
+      enemy.trishul.rotation.z = 0.05 + sway * 0.5;
+    }
+  }
+  // skeletal walk / reach / trishul-attack animation on the GLB rig
+  // (local front is -Z: limb forward swing = +rotation.x, spine forward lean = -rotation.x)
+  if (enemy.bones) {
+    const B = enemy.bones;
+    enemy.walkAmp += ((walking ? 1 : 0) - enemy.walkAmp) * Math.min(1, dt * 3.5);
+    const wa = enemy.walkAmp;
+    enemy.walkPh += dt * 6.8 * wa;
+    const ph = enemy.walkPh;
+    // attack: wind the trishul overhead, chop down, recover (re-triggers on cooldown in chase)
+    enemy.atkCd -= dt;
+    if (chasing && dist < 3.1 && enemy.atkT < 0 && enemy.atkCd <= 0) { enemy.atkT = 0; enemy.atkCd = 2.4; enemy.atkHit = false; }
+    let atkArm = 0, atkElbow = 0, atkSpine = 0, atkLunge = 0, atkBlend = 0;
+    if (enemy.atkT >= 0) {
+      enemy.atkT += dt;
+      const at = enemy.atkT;
+      const sstep = v => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
+      if (at < 0.38) { const k = sstep(at / 0.38); atkBlend = k; atkArm = 3.35; atkElbow = 0.8; atkSpine = 0.13; }
+      else if (at < 0.54) { const k = (at - 0.38) / 0.16, e = k * k; atkBlend = 1; atkArm = 3.35 - 2.55 * e; atkElbow = 0.8 - 0.7 * e; atkSpine = 0.13 - 0.45 * e; atkLunge = e; if (!enemy.atkHit) { enemy.atkHit = true; audio.sting(false); } }
+      else if (at < 0.95) { const k = sstep((at - 0.54) / 0.41); atkBlend = 1 - k; atkArm = 0.8; atkElbow = 0.1; atkSpine = -0.32; atkLunge = 1 - k; }
+      else enemy.atkT = -1;
+    }
+    // stare menace: slow half-raise of the trishul arm
+    enemy.stareAmt += ((enemy.state === 'stare' ? 1 : 0) - enemy.stareAmt) * Math.min(1, dt * 2);
+    // legs + ankle compensation (limping gait: anatomical-right stride shorter)
+    B.thighPX.rotation.x = (0.30 * Math.sin(ph) - 0.02) * wa;
+    B.thighNX.rotation.x = (0.42 * Math.sin(ph + Math.PI * 0.92) - 0.02) * wa;
+    B.shinPX.rotation.x = (-0.55 * Math.max(0, -Math.sin(ph - 0.6)) - 0.03) * wa;
+    B.shinNX.rotation.x = (-0.55 * Math.max(0, -Math.sin(ph + Math.PI * 0.92 - 0.6)) - 0.03) * wa;
+    B.anklePX.rotation.x = -(B.thighPX.rotation.x + B.shinPX.rotation.x) * 0.72;
+    B.ankleNX.rotation.x = -(B.thighNX.rotation.x + B.shinNX.rotation.x) * 0.72;
+    B.hips.position.y = 0.52 + Math.abs(Math.sin(ph)) * 0.013 * wa + Math.sin(enemy.bob * 1.5) * 0.0035;
+    B.hips.rotation.z = Math.sin(ph) * 0.045 * wa;
+    B.hips.rotation.x = Math.sin(ph * 2) * 0.02 * wa;
+    // free arm swings against the legs; trishul arm carries the staff
+    B.upperArmNX.rotation.x = 0.36 * Math.sin(ph + Math.PI * 0.92 + Math.PI) * wa + ra * 0.95 + sway;
+    B.upperArmNX.rotation.z = 0.1 + ra * 0.1;
+    B.foreNX.rotation.x = 0.18 + ra * 0.35 + 0.14 * Math.max(0, Math.sin(ph + Math.PI * 0.92 + Math.PI)) * wa;
+    let armPX = 0.30 * Math.sin(ph + Math.PI) * wa + ra * 0.4 - sway;
+    let elbowPX = 0.15 + ra * 0.25;
+    armPX = armPX * (1 - enemy.stareAmt) + (0.95 + Math.sin(enemy.bob * 0.7) * 0.1) * enemy.stareAmt;
+    elbowPX = elbowPX * (1 - enemy.stareAmt) + 0.4 * enemy.stareAmt;
+    if (atkBlend > 0) { armPX = armPX * (1 - atkBlend) + atkArm * atkBlend; elbowPX = elbowPX * (1 - atkBlend) + atkElbow * atkBlend; }
+    B.upperArmPX.rotation.x = armPX;
+    B.upperArmPX.rotation.z = -0.08;
+    B.forePX.rotation.x = elbowPX;
+    // spine / neck: hunch + breathing swell + crooked tilts (reuses procedural head tilt)
+    B.spine.rotation.x = -0.06 - ra * 0.15 + Math.sin(ph * 2) * 0.025 * wa + atkSpine * atkBlend - atkLunge * 0.1;
+    B.spine.rotation.z = Math.sin(ph) * 0.045 * wa + Math.sin(enemy.bob * 0.8) * 0.015;
+    B.spine.scale.set(1 + br * 0.022, 1, 1 + br * 0.032);
+    B.neck.rotation.z = enemy.headG.rotation.z * 0.85;
+    B.neck.rotation.x = -enemy.headG.rotation.x * 0.7 + Math.sin(enemy.bob * 1.1) * 0.02;
+    B.neck.rotation.y = Math.sin(enemy.bob * 0.43) * 0.06;
+  }
   // shroud strips + matted hair swaying in the rain/wind
   const wt = performance.now() / 1000;
   if (enemy.shroud) for (const s of enemy.shroud) {
@@ -1503,8 +1776,8 @@ function updateWhisper(dt) {
     if (audio.chaseNodes) { /* keep chase heartbeat */ } else audio.heartbeatStop();
     if (!S.whisper.failed) {
       S.sanity = Math.min(100, S.sanity + 12);
-      toast('You did not look back. It moved on');
-      subtitle('Silence returns. You held your gaze, and the flame steadies.', 3000);
+      toast("You didn't look back. It moved on…");
+      subtitle('Silence… you held your gaze. The lamp burns brighter.', 3000);
     }
     S.whisper = null;
     if (enemy) { enemy.state = 'stalk'; enemy.cooldown = 18 + Math.random() * 10; }
@@ -1522,12 +1795,12 @@ function endGame(kind, title, desc) {
   const sc = $('endingScreen');
   $('hud').style.display = 'none';
   sc.hidden = false;
-  $('endingKicker').textContent = kind === 'death' ? 'Watch ended' : fmtClock();
+  $('endingKicker').textContent = kind === 'death' ? 'YOU DIED' : '6 AM — ' + fmtClock();
   $('endingTitle').textContent = title;
-  $('endingTitle').style.color = kind === 'good' ? '#efe9de' : kind === 'secret' ? '#d99b38' : '#e5484d';
+  $('endingTitle').style.color = kind === 'good' ? '#ffe9a8' : kind === 'secret' ? '#c9b8ff' : '#ff7a6a';
   $('endingDesc').innerText = desc;
   const mins = Math.floor(S.playT / 60), secs = Math.floor(S.playT % 60);
-  $('endingStats').textContent = `Time ${mins}m ${secs}s • Coins ${S.coins}/4 • Book ${S.hasPothi ? 'Found' : 'Missing'} • ${S.secretFound ? 'Truth found' : 'Truth missed'} • Health ${Math.round(S.hp)} • Sanity ${Math.round(S.sanity)}`;
+  $('endingStats').textContent = `${mins}m ${secs}s survived • Coins ${S.coins}/4 • Book ${S.hasPothi ? 'recovered' : 'missing'} • Truth ${S.secretFound ? 'known' : 'buried'} • Health ${Math.round(S.hp)} • Mind ${Math.round(S.sanity)}`;
   try { localStorage.removeItem(SAVE_KEY); } catch (ignored) {}
   // dawn light
   scene.fog.color.set(kind === 'good' || kind === 'secret' ? 0x2a2018 : 0x0a0505);
@@ -1556,8 +1829,8 @@ function loop(now) {
   if (S.gameMin >= 30 * 60) {
     // 6 AM
     if (!S.kalashBroken) {
-      endGame('bad', 'The New Watchman',
-        'First light. The rain has stopped, and the bridge stands repaired.\n\nRaghav never crosses the threshold. His feet feel heavy, and something keeps drawing him back into the courtyard.\n\nHe left the rite unfinished. Until the next new moon, he keeps the watch himself.\n\nBad ending — bring 4 coins and the Book of Mantras to the Peepal Urn for Deliverance. Open the hidden cellar room for The Occultist’s Truth.');
+      endGame('bad', 'THE NEW WATCHMAN',
+        'First light. The rain has stopped. The bridge stands repaired.\n\nBut Raghav never crosses the mansion threshold. His feet are lead, his eyes burn — something keeps pulling him back inside.\n\nHe never finished the rite. Until the next new moon — he himself IS THE WATCHMAN.\n\n(BAD ENDING — bring 4 coins + the Book to the Peepal Urn for DELIVERANCE. Open the hidden room for THE TRUTH.)');
       return;
     }
   }
@@ -1570,15 +1843,15 @@ function loop(now) {
     audio.deadSilence(1.0);
     document.body.classList.add('cine');
     setTimeout(() => document.body.classList.remove('cine'), 2400);
-    subtitle('A bell rings out. The door toward the Peepal Tree has opened.', 4500);
-    objective(S.coins >= 4 && S.hasPothi ? 'Shatter the Urn beneath the Peepal Tree' : 'The Peepal door is open (Urn needs 4 coins and the Book)');
-    toast('The Peepal door has opened');
+    subtitle('A BELL!! The door toward the Peepal… has OPENED. The tree is calling.', 4500);
+    objective(S.coins >= 4 && S.hasPothi ? 'SHATTER THE URN beneath the Peepal Tree!' : 'The Peepal door stands open! (But the Urn needs 4 coins + the Book)');
+    toast('The Peepal door has opened!');
     enemy.enraged = true;
   }
   // midnight diya flicker warning
   if (S.gameMin >= 24 * 60 && S.gameMin < 24 * 60 + 2 && S.diyaLit && !S._midAnn) {
     S._midAnn = true;
-    subtitle('Midnight. The wind drops, and the courtyard lamp gutters.', 4000);
+    subtitle('Midnight… the wind dies. The lamp is trembling…', 4000);
     audio.ghungroo(2, { x: 0, y: 1.2, z: 1.25 });
   }
 
@@ -1842,12 +2115,12 @@ function updateKalashHold(dt) {
   const it = nearestInteract();
   if (!it || it.id !== 'kalash') { S.kalashProg = 0; return; }
   if (S.coins < 4 || !S.hasPothi) {
-    if (Math.random() < dt * 2) subtitle('Bring 4 Copper Coins and the Book of Mantras first.', 2200);
+    if (Math.random() < dt * 2) subtitle('Bring 4 Copper Coins + the Book of Mantras first!', 2200);
     S.kalashProg = 0; return;
   }
   S.kalashProg += dt;
   const p = Math.min(1, S.kalashProg / 5);
-  $('promptTxt').textContent = `Chanting the mantra… ${Math.round(p * 100)}% — keep holding`;
+  $('promptTxt').textContent = `CHANTING THE MANTRA… ${Math.round(p * 100)}% — DON'T LET GO!`;
   $('promptEl').hidden = false;
   $('centerDot')?.classList.add('on');
   if (Math.random() < dt * 3) audio.mantra();
@@ -1865,12 +2138,12 @@ function updateKalashHold(dt) {
     // dawn breaks
     scene.fog.color.set(0x3a2c1e);
     setTimeout(() => {
-      if (S.secretFound) endGame('secret', 'The Occultist’s Truth — Deliverance',
-        'The urn shatters. A dry crack splits the Peepal Tree, and the shadow beneath it gives way.\n\nYou read the Black Page and know what Grandfather did. You finish the mantra without forgiving him.\n\nMorning light reaches the courtyard. The house goes quiet, and the basil leaves green in the rain.\n\nSecret ending — you uncovered the truth and broke the curse.');
-      else endGame('good', 'Deliverance',
-        'The urn shatters. As the mantra ends, the Peepal Tree shudders once and goes still.\n\nThe shadow thins into pale smoke and clears with the dawn. Grandfather’s voice whispers a single word: “Free.”\n\nYou cross the repaired bridge toward the city, leaving Peepalgaon behind.\n\nGood ending — the curse is broken. Open the hidden cellar room for The Occultist’s Truth.');
+      if (S.secretFound) endGame('secret', "THE OCCULTIST'S TRUTH — DELIVERANCE",
+        'The urn shatters. The tree screams — and with it, Grandfather\u2019s shadow is finally set free.\n\nYou read the Black Page. You know — Grandfather was the occultist. You speak the mantra without forgiving him.\n\nWith the morning light, the curse DIES. The mansion falls silent. The basil turns green.\n\n(SECRET ENDING — the truth learned, deliverance earned. The most complete ending.)');
+      else endGame('good', 'DELIVERANCE',
+        'The URN SHATTERS! The mantra rings out — the Peepal Tree shudders, then falls still.\n\nThe black shadow thins into pale smoke and dissolves into the morning light. \u201cFree\u2026\u201d — Grandfather\u2019s voice, peaceful at last.\n\nYou cross the bridge back to the city. Peepalgaon stays behind you — forever.\n\n(GOOD ENDING — the curse is broken. Find the Black Page for THE TRUTH.)');
     }, 2200);
-    subtitle('The urn shatters.', 4000);
+    subtitle('THE URN SHATTERS!!! \u201cFRE\u2014\u201d', 4000);
   }
 }
 
@@ -1883,12 +2156,12 @@ function updateHUD(dt) {
   $('sanTxt').textContent = Math.round(S.sanity);
   $('hpFill').style.width = S.hp + '%';
   $('hpTxt').textContent = Math.round(S.hp);
-  $('coinEl').textContent = `Coins ${S.coins}/4`;
-  $('vibEl').textContent = `Ash ×${S.vibhuti} • Oil ×${S.oilCans}`;
+  $('coinEl').textContent = `COINS ${S.coins}/4`;
+  $('vibEl').textContent = `ASH ×${S.vibhuti} • OIL ×${S.oilCans}`;
   $('keyEl').hidden = !S.hasKey;
   $('pothiEl').hidden = !S.hasPothi;
-  $('lanternTag').textContent = !S.hasLantern ? 'No lantern' : S.oil <= 0 ? 'Lantern empty' : S.oil < 25 ? 'Oil low — press R' : S.lanternHigh ? 'Lantern high' : 'Lantern low';
-  $('lanternTag').style.color = (!S.hasLantern || S.oil <= 0) ? '#e5484d' : S.oil < 25 ? '#e5484d' : S.lanternHigh ? '#efe9de' : '#aaa398';
+  $('lanternTag').textContent = !S.hasLantern ? 'NO LANTERN' : S.oil <= 0 ? 'BURNED OUT!' : S.oil < 25 ? 'OIL EMPTY — press R!' : S.lanternHigh ? 'HIGH' : 'LOW';
+  $('lanternTag').style.color = (!S.hasLantern || S.oil <= 0) ? '#ff5a5a' : S.oil < 25 ? '#ff8a6a' : S.lanternHigh ? '#ffe28a' : '#ffcf7a';
   $('lanternTag').classList.toggle('lowOil', S.hasLantern && S.oil > 0 && S.oil < 25);
 }
 
@@ -1955,7 +2228,7 @@ function drawParchmentMap() {
   inkLine(px(-16), pz(-15), px(-16), pz(15), 3); inkLine(px(16), pz(-15), px(16), pz(15), 3);
   // gate ticks
   ctx.fillStyle = INK; ctx.font = 'bold 11px Georgia,serif'; ctx.textAlign = 'center';
-  ctx.fillText('GATE ⛩', px(0), pz(15) + 14);
+  ctx.fillText('GATE', px(0), pz(15) + 14);
   ctx.fillText('PEEPAL DOOR', px(0), pz(-15) - 8);
   // rooms
   ctx.font = '10px Georgia,serif';
@@ -1983,7 +2256,7 @@ function drawParchmentMap() {
     }
     ctx.stroke();
   }
-  ctx.fillStyle = INK; ctx.fillText('Peepal (4:00 AM)', tx, ty + 22);
+  ctx.fillStyle = INK; ctx.fillText('PEEPAL (4 AM)', tx, ty + 22);
   // courtyard hearth marks: tulsi + lamp
   const dx = px(W.diyaMain.x), dz = pz(W.diyaMain.z);
   ctx.fillStyle = '#2e5a2e';
@@ -1991,7 +2264,7 @@ function drawParchmentMap() {
   ctx.fillStyle = S.diyaLit ? '#a05a10' : '#551111';
   ctx.beginPath(); ctx.arc(dx, dz, S.diyaLit ? 5 : 3.5, 0, 7); ctx.fill();
   if (S.diyaLit) { ctx.strokeStyle = 'rgba(160,90,16,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(dx, dz, 8, 0, 7); ctx.stroke(); }
-  ctx.fillStyle = FAINT; ctx.fillText(S.diyaLit ? 'Lamp lit' : 'Lamp out', dx + 34, dz + 4);
+  ctx.fillStyle = FAINT; ctx.fillText(S.diyaLit ? 'lamp LIT' : 'lamp OUT', dx + 34, dz + 4);
   // uncollected coins (inked as temple seals)
   ctx.fillStyle = '#8a5a10';
   for (const k in W.coins) {

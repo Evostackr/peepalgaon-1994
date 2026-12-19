@@ -40,8 +40,8 @@
   <!-- VHS-style intro card -->
   <div id="introCard" hidden>
     <div id="introPlay">PLAY</div>
-    <div id="introMain">New Moon Night — 1994 | Peepalgaon, India</div>
-    <div id="introSub">9:00 PM • Rain • Power out</div>
+    <div id="introMain">NEW MOON NIGHT — 1994 | PEEPALGAON, INDIA</div>
+    <div id="introSub">9:00 PM • RAIN • POWER OUT</div>
   </div>
 
   <!-- HUD -->
@@ -49,135 +49,115 @@
     <div id="topBar">
       <div id="timeBox">
         <div id="clockEl">9:00 PM</div>
-        <div id="actEl">Act 1 — Entering the mansion</div>
-        <div id="dateEl">New moon night • Peepalgaon • 1994</div>
+        <div id="actEl">ACT 1 — Entering the Mansion</div>
+        <div id="dateEl">New Moon Night • Peepalgaon • 1994</div>
       </div>
       <div id="objectiveBox">
-        <div id="objectiveLabel">Objective</div>
+        <div id="objectiveLabel">OBJECTIVE</div>
         <div id="objectiveEl">Pick up the Kerosene Lantern in the courtyard</div>
       </div>
       <div id="statusBox">
-        <div class="meterRow">
-          <span class="meterIco" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-          </span>
-          <div class="meter"><div id="oilFill"></div></div>
-          <span id="oilTxt" class="meterVal">100%</span>
-        </div>
-        <div class="meterRow">
-          <span class="meterIco" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-          </span>
-          <div class="meter"><div id="sanFill"></div></div>
-          <span id="sanTxt" class="meterVal">100%</span>
-        </div>
-        <div class="meterRow">
-          <span class="meterIco" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-          </span>
-          <div class="meter"><div id="hpFill"></div></div>
-          <span id="hpTxt" class="meterVal">100%</span>
-        </div>
+        <div class="meterRow"><span class="meterIco">OIL</span><div class="meter"><div id="oilFill"></div></div><span id="oilTxt">100%</span></div>
+        <div class="meterRow"><span class="meterIco">MIND</span><div class="meter"><div id="sanFill"></div></div><span id="sanTxt">100%</span></div>
+        <div class="meterRow"><span class="meterIco">HEALTH</span><div class="meter"><div id="hpFill"></div></div><span id="hpTxt">100%</span></div>
         <div id="invRow">
-          <span id="coinEl">Coins 0/4</span>
-          <span id="vibEl">Ash ×2</span>
-          <span id="keyEl" hidden>Iron Key</span>
-          <span id="pothiEl" hidden>Book of Mantras</span>
+          <span id="coinEl">COINS 0/4</span>
+          <span id="vibEl">ASH ×2 • OIL ×0</span>
+          <span id="keyEl" hidden>IRON KEY</span>
+          <span id="pothiEl" hidden>PRAYER BOOK</span>
         </div>
       </div>
     </div>
-    <div id="lanternTag">Lantern low</div>
+    <div id="lanternTag">LOW</div>
     <div id="promptEl" hidden><span id="promptKey">E</span> <span id="promptTxt">Take</span></div>
     <div id="subtitleEl"></div>
     <div id="whisperWarn" hidden>
-      <div id="whisperTxt">Do not look back</div>
-      <div id="whisperSub">Keep your eyes forward and stay still</div>
+      <div id="whisperTxt">! DO NOT LOOK BACK !</div>
+      <div id="whisperSub">Stare straight ahead… hold your breath…</div>
     </div>
     <div id="centerDot"></div>
     <div id="ringPulse"></div>
     <div id="toastCtn"></div>
-    <button id="mapBtn" type="button" title="Floorplan (M)" aria-label="Floorplan">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
-    </button>
-    <button id="pauseBtn" type="button" title="Pause (Esc)" aria-label="Pause">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-    </button>
+    <button id="mapBtn" type="button" title="Floorplan (M)">M</button>
+    <button id="pauseBtn" type="button" title="Pause (Esc)">II</button>
     <div id="hintBar">WASD move • Mouse look • <b>E</b> take/read • <b>M</b> map • <b>F</b> lantern • <b>R</b> oil • <b>G</b> ash • <b>C</b> crouch • <b>Shift</b> run • <b>Esc</b> pause</div>
   </div>
 
   <!-- loading -->
   <div id="loading">
     <div class="loadBox">
-      <div class="loadTitle">Peepalgaon: 1994</div>
-      <div class="loadSub">The mansion is waking</div>
+      <div class="loadTitle">PEEPALGAON : 1994</div>
+      <div class="loadSub">the mansion is waking…</div>
       <div class="loadBar"><div id="loadFill"></div></div>
-      <div id="loadTxt">Pouring oil into the lantern…</div>
+      <div id="loadTxt">pouring oil into the lantern…</div>
     </div>
   </div>
 
   <!-- title screen -->
   <div id="titleScreen" hidden>
+    <div class="titleRain"></div>
     <div class="titleInner">
-      <div class="kicker">1994 • Uttar Pradesh • New moon night</div>
-      <h1 class="gameTitle">Peepalgaon<span class="yr">: 1994</span></h1>
-      <div class="tagline">The Final Watch — survive until 6:00 AM</div>
+      <div class="kicker">1994 • UTTAR PRADESH • NEW MOON NIGHT</div>
+      <h1 class="gameTitle">PEEPALGAON<span class="yr">: 1994</span></h1>
+      <div class="tagline">“The Final Watch” — survive until 6 AM.</div>
       <div class="storyBox">
-        <p>Your grandfather is dead. You drove to <b>Peepalgaon</b> to sign the papers for the ancestral haveli, settle the deed, and leave before dark.</p>
-        <p>By dusk, the monsoon washed out <b>the only bridge</b>. The phone line is dead and the road is underwater. You have one night inside this house.</p>
-        <p>In the courtyard stand a withered holy basil, a dying kerosene lantern, and your grandfather’s <b>three rules</b> on the wall:</p>
+        <p>Your grandfather is dead. You came to <b>Peepalgaon</b> to claim the papers for the ancestral mansion — sign them, sell it, and return to the city.</p>
+        <p>By evening, the rain washed out <b>the only bridge</b>. No phone. No car. One night — inside this mansion.</p>
+        <p>In the courtyard stand a withered holy basil, a dying lantern, and your grandfather’s <b>3 Rules</b> on the wall:</p>
         <ol class="rules">
           <li>If a familiar voice calls your name from behind, <b>do not turn around</b>.</li>
           <li><b>Never let the lantern die.</b> In the dark, it stops whispering and starts hunting.</li>
-          <li><b>Keep the courtyard lamp lit.</b> It is the only boundary it cannot cross.</li>
+          <li><b>Keep the courtyard lamp lit — it is the only boundary it cannot cross.</b></li>
         </ol>
-        <p class="dim">Find 4 Copper Coins and the Book of Mantras. Unlock all five rooms, then shatter the urn beneath the Peepal Tree—or hide until dawn and take the watch yourself.</p>
+        <p class="dim">Find 4 Copper Coins and the Book of Mantras. Unlock the 5 rooms. Shatter the urn beneath the Peepal Tree — or hide until dawn and become the new Watchman.</p>
       </div>
       <div class="ctrlGrid">
-        <div><b>WASD</b><span>Move</span></div>
-        <div><b>Mouse</b><span>Look</span></div>
-        <div><b>E</b><span>Take or read</span></div>
-        <div><b>F</b><span>Lantern high/low</span></div>
-        <div><b>R</b><span>Refill oil</span></div>
-        <div><b>G</b><span>Ash ward</span></div>
-        <div><b>Shift</b><span>Run</span></div>
-        <div><b>C</b><span>Crouch</span></div>
-        <div><b>M</b><span>Floorplan</span></div>
-        <div><b>H</b><span>Objective</span></div>
+        <div><b>WASD</b><span>move</span></div>
+        <div><b>Mouse</b><span>look</span></div>
+        <div><b>E</b><span>take / read / light</span></div>
+        <div><b>F</b><span>lantern high / low</span></div>
+        <div><b>R</b><span>refill oil (from cans)</span></div>
+        <div><b>G</b><span>ash ward (protection)</span></div>
+        <div><b>Shift</b><span>run (breath quickens)</span></div>
+        <div><b>C</b><span>crouch / hide</span></div>
+        <div><b>M</b><span>floorplan</span></div>
+      <div><b>H</b><span>lamp / help</span></div>
       </div>
-      <button id="startBtn">Enter the Mansion</button>
-      <button id="continueBtn" hidden>Continue the Watch</button>
-      <div class="foot">Headphones recommended • Heavy rain and sudden audio cues • <span id="fsHint">Fullscreen recommended</span></div>
-      <div class="foot dim2">v1.0 • Indian folk horror • Three endings (Deliverance, The New Watchman, The Occultist’s Truth)</div>
+      <button id="startBtn">ENTER THE MANSION</button>
+      <button id="continueBtn" hidden>CONTINUE THE WATCH (save found)</button>
+    <button id="showcaseBtn" type="button">GAME SHOWCASE</button>
+      <div class="foot">Wear headphones • Heavy rain + sudden sounds • <span id="fsHint">Fullscreen recommended</span></div>
+      <div class="foot dim2">v1.0 • Indian folk horror • three endings (Deliverance / The New Watchman / The Occultist’s Truth)</div>
     </div>
   </div>
 
   <!-- diary / note modal -->
   <div id="noteModal" hidden>
     <div id="notePaper">
-      <div id="noteHead">Grandfather’s Diary</div>
+      <div id="noteHead">GRANDFATHER’S DIARY</div>
       <div id="noteBody"></div>
-      <div id="noteHint">Press E or click to close</div>
+      <div id="noteHint">E or click — close</div>
     </div>
   </div>
 
   <!-- hand-drawn floorplan modal (M key) -->
   <div id="mapModal" hidden>
     <div id="mapPaper">
-      <div id="mapHead">Haveli Floorplan — New Moon 1994</div>
-      <div id="mapSub">Surveyed by lamplight; unreliable after midnight</div>
+      <div id="mapHead">HAVELI FLOORPLAN — NEW MOON 1994</div>
+      <div id="mapSub">surveyed by lamplight • not to be trusted after midnight</div>
       <canvas id="mapCanvas" width="440" height="480"></canvas>
-      <div id="mapHint">Press M, Esc, or click outside to close</div>
+      <div id="mapHint">M / Esc / click outside — roll it up (the mansion keeps moving…)</div>
     </div>
   </div>
 
   <!-- ending -->
   <div id="endingScreen" hidden>
     <div id="endingInner">
-      <div id="endingKicker">6:00 AM</div>
-      <h2 id="endingTitle">Deliverance</h2>
+      <div id="endingKicker">6 AM</div>
+      <h2 id="endingTitle">DELIVERANCE</h2>
       <p id="endingDesc"></p>
       <div id="endingStats"></div>
-      <button id="againBtn">Restart the Night</button>
+      <button id="againBtn">NEW NEW-MOON NIGHT (restart)</button>
     </div>
   </div>
 
@@ -189,20 +169,16 @@
       <button data-act="lantern">F</button>
       <button data-act="oil">R</button>
       <button data-act="vibhuti">G</button>
-      <button data-act="map" aria-label="Floorplan">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
-      </button>
-      <button id="pauseTouchBtn" type="button" aria-label="Pause">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-      </button>
+      <button data-act="map">M</button>
+      <button id="pauseTouchBtn" type="button">II</button>
     </div>
   </div>
 
   <!-- pause / settings -->
   <div id="pauseMenu" hidden>
     <div id="pauseBox">
-      <div id="pauseHead">Paused</div>
-      <div class="psub">The house waits in the rain</div>
+      <div id="pauseHead">PAUSED — CATCH YOUR BREATH</div>
+      <div class="psub">The mansion holds its breath… and it is waiting.</div>
       <label class="setRow">Master Volume <span id="volVal">90%</span>
         <input id="volRange" type="range" min="0" max="100" value="90">
       </label>
@@ -216,492 +192,303 @@
           <button type="button" data-q="ps1">1994 Retro</button>
         </div>
       </div>
-      <button id="resumeBtn">Continue the Watch (Esc)</button>
-      <button id="restartBtn">Restart the Night</button>
-      <div class="foot dim2">Esc or P to resume • Settings saved locally</div>
+    <button id="resumeBtn">CONTINUE THE WATCH (Esc)</button>
+    <button id="restartBtn">RESTART THE NIGHT</button>
+    <div class="foot dim2">Esc / P — resume • Settings are saved on this device</div>
     </div>
   </div>
 </div>
 
+<!-- showcase landing (visible only at #showcase) -->
+<link rel="stylesheet" href="src/showcase.css">
+<div id="showcase">
+  <header class="sc-top" id="scTop">
+    <div class="sc-wrap sc-topIn">
+      <div class="sc-logo">PEEPALGAON <span>: 1994</span></div>
+      <nav class="sc-links" aria-label="showcase sections">
+        <button class="sc-link" data-scroll="scAbout" type="button">STORY</button>
+        <button class="sc-link" data-scroll="scChapters" type="button">CHAPTERS</button>
+        <button class="sc-link" data-scroll="scChars" type="button">CHARACTERS</button>
+        <button class="sc-link" data-scroll="scMedias" type="button">MEDIAS</button>
+      </nav>
+      <button id="scPlayBtn0" class="sc-buy" type="button">PLAY NOW</button>
+    </div>
+  </header>
+
+  <section class="sc-hero">
+    <div class="sc-wrap sc-heroIn">
+      <div class="sc-heroTxt">
+        <div class="sc-acclaim">A NEW-MOON NIGHT • UTTAR PRADESH • 1994</div>
+        <h1 class="sc-title">PEEPALGAON</h1>
+        <div class="sc-genre">FOLK-SURVIVAL-HORROR</div>
+        <div class="sc-heroBtns">
+          <button id="scGalBtn" class="sc-tbtn" type="button">▷ &nbsp;SEE THE EVIDENCE</button>
+          <button id="scPlayBtn" class="sc-buy big" type="button">PLAY NOW</button>
+        </div>
+        <div class="sc-plats"><span>FREE IN BROWSER</span><span>HEADPHONES A MUST</span><span>3 ENDINGS</span></div>
+      </div>
+      <div class="sc-heroFig"><img src="src/images/shot-face.jpg" alt="The face of the Brahmarakshas — red eyes in the dark"></div>
+    </div>
+  </section>
+  <div class="tear light" aria-hidden="true"></div>
+
+  <section class="sc-paper" id="scAbout"><div class="sc-wrap">
+    <h2 class="sc-ptitle rv">STORY</h2>
+    <p class="sc-lead rv">Your grandfather is dead. You came to Peepalgaon to claim the papers for the ancestral mansion — sign them, sell it, and return to the city. By evening, the rain washed out the only bridge. No phone. No car. One night — inside this mansion.</p>
+    <p class="sc-lead rv">In the courtyard stand a withered holy basil, a dying lantern, and your grandfather's 3 Rules on the wall:</p>
+    <ol class="sc-rules rv">
+      <li>If a familiar voice calls your name from behind, do not turn around.</li>
+      <li>Never let the lantern die. In the dark, it stops whispering and starts hunting.</li>
+      <li>Keep the courtyard lamp lit — it is the only boundary it cannot cross.</li>
+    </ol>
+    <div class="rv" style="text-align:center;margin-top:24px"><button class="sc-more" data-scroll="scChapters" type="button">LEARN MORE</button></div>
+  </div></section>
+
+  <section class="sc-wideShot" aria-hidden="true"><img src="src/images/shot-peepal.jpg" alt=""></section>
+  <div class="tear dark" aria-hidden="true"></div>
+
+  <section class="sc-dark" id="scChapters"><div class="sc-wrap">
+    <h2 class="sc-dtitle rv">CHAPTERS</h2>
+    <p class="sc-dsub rv">One night. Six places it hunts you.</p>
+    <div class="sc-chgrid">
+      <figure class="sc-shot rv"><img src="src/images/shot-title.jpg" alt="The mansion gate"><figcaption><b>THE GATE</b>It remembers every watchman.</figcaption></figure>
+      <figure class="sc-shot rv"><img src="src/images/shot-courtyard.jpg" alt="Courtyard with Tulsi and diya"><figcaption><b>THE AANGAN</b>The courtyard diya — your only boundary.</figcaption></figure>
+      <figure class="sc-shot rv"><img src="src/images/shot-peepal.jpg" alt="Peepal tree grounds"><figcaption><b>THE PEEPAL</b>It never let him leave.</figcaption></figure>
+      <figure class="sc-shot rv"><img src="src/images/shot-enemy.jpg" alt="The Brahmarakshas staring"><figcaption><b>THE STARE</b>It stops whispering and starts hunting.</figcaption></figure>
+      <figure class="sc-shot rv"><img src="src/images/shot-note.jpg" alt="Grandfather's diary"><figcaption><b>THE 3 RULES</b>Read them. Remember them.</figcaption></figure>
+      <figure class="sc-shot rv"><img src="src/images/shot-map.jpg" alt="Hand-drawn floorplan"><figcaption><b>THE FLOORPLAN</b>Not to be trusted after midnight.</figcaption></figure>
+    </div>
+  </div></section>
+  <div class="tear light" aria-hidden="true"></div>
+
+  <section class="sc-paper" id="scChars"><div class="sc-wrap">
+    <h2 class="sc-ptitle rv">CHARACTERS</h2>
+    <div class="sc-tabs rv">
+      <button class="sc-tab on" data-char="0" type="button">THE HEIR</button>
+      <button class="sc-tab" data-char="1" type="button">THE BRAHMARAKSHAS</button>
+      <button class="sc-tab" data-char="2" type="button">THE VOICES</button>
+    </div>
+    <div class="sc-char rv">
+      <div class="sc-charTxt">
+        <h3 id="scCharName">THE HEIR</h3>
+        <p id="scCharDesc">You — the grandson who came back to sell the mansion and leave before dark. The washed-out bridge had other plans. Survive until 6 AM and the papers will not matter anymore.</p>
+        <div class="sc-charNav">
+          <button id="scCharPrev" type="button" aria-label="previous character">‹</button>
+          <span id="scCharCount">1 / 3</span>
+          <button id="scCharNext" type="button" aria-label="next character">›</button>
+        </div>
+      </div>
+      <div class="sc-charFig"><img id="scCharImg" src="src/images/shot-title.jpg" alt="The heir before the mansion"></div>
+    </div>
+  </div></section>
+
+  <section class="sc-fates"><div class="sc-wrap">
+    <h2 class="sc-dtitle rv">THREE DAWNS, THREE FATES</h2>
+    <p class="sc-dsub rv">Titles only — the how is yours to discover.</p>
+    <div class="sc-ends">
+      <div class="sc-end gold rv"><h3>DELIVERANCE</h3><p>Shatter the urn beneath the Peepal Tree before 6 AM. End the watch forever.</p></div>
+      <div class="sc-end red rv"><h3>THE NEW WATCHMAN</h3><p>Survive the night without finishing the rite. Dawn comes — but someone must keep the lamp lit.</p></div>
+      <div class="sc-end violet rv"><h3>THE OCCULTIST'S TRUTH</h3><p>Find the Black Page. Learn what the 1960 rite really bought — and what it still wants.</p></div>
+    </div>
+    <div class="rv" style="text-align:center;margin-top:26px"><button id="scPlayBtn3" class="sc-buy big" type="button">TRY FOR DELIVERANCE</button></div>
+  </div></section>
+  <div class="tear light" aria-hidden="true"></div>
+
+  <section class="sc-paper dim" id="scMedias"><div class="sc-wrap">
+    <h2 class="sc-ptitle rv">MEDIAS</h2>
+    <div class="sc-tabs rv">
+      <button class="sc-tab on" data-filter="all" type="button">ALL</button>
+      <button class="sc-tab" data-filter="outside" type="button">OUTSIDE</button>
+      <button class="sc-tab" data-filter="inside" type="button">INSIDE</button>
+    </div>
+    <div class="sc-tour rv">
+      <video controls preload="metadata" playsinline poster="src/images/shot-courtyard.jpg" src="src/videos/demo-tour.webm"></video>
+      <p class="sc-tourCap"><b>00 — NIGHT WATCH (0:32)</b>A full beats tour captured live from the game: courtyard lantern, diary wall, pooja room, Tulsi diya and the Peepal finale.</p>
+    </div>
+    <div class="sc-chgrid medias rv" id="scGallery">
+      <figure class="sc-shot" data-cat="outside"><img src="src/images/shot-title.jpg" alt="The mansion gate"><figcaption><b>01 — THE GATE</b>It remembers every watchman.</figcaption></figure>
+      <figure class="sc-shot" data-cat="outside"><img src="src/images/shot-courtyard.jpg" alt="Courtyard with Tulsi and diya"><figcaption><b>02 — THE AANGAN</b>The courtyard diya — your only boundary.</figcaption></figure>
+      <figure class="sc-shot" data-cat="outside"><img src="src/images/shot-peepal.jpg" alt="Peepal tree grounds"><figcaption><b>03 — THE PEEPAL</b>It never let him leave.</figcaption></figure>
+      <figure class="sc-shot" data-cat="outside"><img src="src/images/shot-enemy.jpg" alt="The Brahmarakshas staring"><figcaption><b>04 — THE STARE</b>It stops whispering and starts hunting.</figcaption></figure>
+      <figure class="sc-shot" data-cat="inside"><img src="src/images/shot-note.jpg" alt="Grandfather's diary"><figcaption><b>05 — THE 3 RULES</b>Read them. Remember them.</figcaption></figure>
+      <figure class="sc-shot" data-cat="inside"><img src="src/images/shot-map.jpg" alt="Hand-drawn floorplan"><figcaption><b>06 — THE FLOORPLAN</b>Not to be trusted after midnight.</figcaption></figure>
+    </div>
+    <p class="sc-mnote">Captured live from the game. Click any frame to inspect it.</p>
+  </div></section>
+  <div class="tear dark" aria-hidden="true"></div>
+
+  <section class="sc-dark" id="scManual"><div class="sc-wrap">
+    <h2 class="sc-dtitle rv">FIELD MANUAL</h2>
+    <p class="sc-dsub rv">Same keys as inside the mansion.</p>
+    <div class="sc-ctrls rv">
+      <div><b>WASD</b><span>move</span></div>
+      <div><b>Mouse</b><span>look</span></div>
+      <div><b>E</b><span>take / read / light</span></div>
+      <div><b>F</b><span>lantern high / low</span></div>
+      <div><b>R</b><span>refill oil</span></div>
+      <div><b>G</b><span>ash ward</span></div>
+      <div><b>Shift</b><span>run</span></div>
+      <div><b>C</b><span>crouch / hide</span></div>
+      <div><b>M</b><span>floorplan</span></div>
+      <div><b>H</b><span>lamp / help</span></div>
+    </div>
+  </div></section>
+
+  <footer class="sc-foot" id="scContact"><div class="sc-wrap">
+    <div class="sc-kicker">THE NIGHT IS WAITING</div>
+    <div class="sc-footTitle">PEEPALGAON : 1994</div>
+    <button id="scPlayBtn2" class="sc-buy big" type="button">PLAY NOW — FREE IN BROWSER</button><br>
+    <button id="scBackBtn" class="sc-back" type="button">← back to title screen</button>
+    <div class="sc-footRow">
+      <p class="sc-made">Hand-built with Three.js and the Web Audio API — every thunderclap, whisper and temple bell is synthesized live in your browser. No audio files, no downloads. A single-night folk horror from Peepalgaon. v1.0.</p>
+      <div class="sc-age"><b>18+</b><span>SUDDEN SOUNDS</span></div>
+    </div>
+  </div></footer>
+</div>
+<div id="scLight"><img id="scLightImg" alt="gallery image full view"><div id="scLightCap"></div></div>
+
 <style>
-  :root {
-    --bg-deep: #12110f;
-    --bg-page: #161513;
-    --bg-card: #1c1a18;
-    --bg-raised: #262421;
-    --hairline: rgba(239, 233, 222, 0.08);
-    --hairline-strong: rgba(239, 233, 222, 0.16);
-    --text-primary: #efe9de;
-    --text-secondary: #aaa398;
-    --text-muted: #8a847a;
-    --accent: #d99b38;
-    --accent-hover: #e5aa4a;
-    --positive: #4cc38a;
-    --negative: #e5484d;
-    --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --font-display: Georgia, 'Nirmala UI', 'Mangal', serif;
-    --font-mono: ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
-  }
-
-  [hidden] { display: none !important; }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: #000;
-    color: var(--text-primary);
-    font-family: var(--font-ui);
-    overflow: hidden;
-    height: 100%;
-    text-align: left;
-  }
-
-  #app { position: fixed; inset: 0; background: #000; overflow: hidden; }
-  #sceneCtn { position: absolute; inset: 0; }
-  #sceneCtn canvas { display: block; width: 100%; height: 100%; }
-
-  /* atmosphere overlays */
-  #vignette {
-    position: absolute; inset: 0; pointer-events: none; z-index: 5;
-    background: radial-gradient(ellipse at center, transparent 38%, rgba(0, 0, 0, 0.62) 76%, rgba(0, 0, 0, 0.95) 100%);
-  }
-  #grain {
-    position: absolute; inset: -40px; pointer-events: none; z-index: 6; opacity: 0.07;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-    animation: grainJit 0.42s steps(4) infinite;
-  }
-  @keyframes grainJit {
-    0% { transform: translate(0, 0); }
-    25% { transform: translate(-14px, 9px); }
-    50% { transform: translate(11px, -13px); }
-    75% { transform: translate(-7px, -6px); }
-    100% { transform: translate(0, 0); }
-  }
-  #horrorEdge {
-    position: absolute; inset: 0; pointer-events: none; z-index: 6; opacity: 0;
-    transition: opacity 0.5s var(--ease);
-    background: radial-gradient(ellipse at center, transparent 52%, rgba(120, 0, 0, 0.34) 82%, rgba(180, 10, 10, 0.55) 100%);
-  }
-  #sanityFx {
-    position: absolute; inset: 0; pointer-events: none; z-index: 6; opacity: 0;
-    transition: opacity 0.6s var(--ease);
-    background: radial-gradient(ellipse at center, transparent 30%, rgba(120, 0, 0, 0.28) 70%, rgba(60, 0, 0, 0.5) 100%);
-    filter: blur(1px);
-  }
-  #damageFlash {
-    position: absolute; inset: 0; pointer-events: none; z-index: 7; opacity: 0;
-    background: radial-gradient(ellipse at center, rgba(255, 0, 0, 0.35), rgba(150, 0, 0, 0.65));
-  }
-  #whisperVeil {
-    position: absolute; inset: 0; pointer-events: none; z-index: 6; opacity: 0;
-    transition: opacity 0.4s var(--ease);
-    background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(0, 0, 0, 0.25) 3px 5px);
-  }
-  #letterboxTop, #letterboxBottom {
-    position: absolute; left: 0; right: 0; height: 0; background: #000; z-index: 8;
-    transition: height 0.8s var(--ease);
-  }
-  #letterboxTop { top: 0; }
-  #letterboxBottom { bottom: 0; }
-  body.cine #letterboxTop, body.cine #letterboxBottom { height: 9vh; }
-
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0;background:#000;color:#e8dcc0;font-family:Georgia,'Nirmala UI','Mangal',serif;overflow:hidden;height:100%}
+  body{text-align:left}
+  #app{position:fixed;inset:0;background:#000;overflow:hidden}
+  #sceneCtn{position:absolute;inset:0}
+  #sceneCtn canvas{display:block;width:100%;height:100%}
+  /* overlays */
+  #vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.62) 76%,rgba(0,0,0,.95) 100%);z-index:5}
+  #grain{position:absolute;inset:-40px;pointer-events:none;z-index:6;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");animation:grainJit .42s steps(4) infinite}
+  @keyframes grainJit{0%{transform:translate(0,0)}25%{transform:translate(-14px,9px)}50%{transform:translate(11px,-13px)}75%{transform:translate(-7px,-6px)}100%{transform:translate(0,0)}}
+  #horrorEdge{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse at center,transparent 52%,rgba(120,0,0,.34) 82%,rgba(180,10,10,.55) 100%)}
+  #sanityFx{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse at center,transparent 30%,rgba(120,0,0,.28) 70%,rgba(60,0,0,.5) 100%);filter:blur(1px)}
+  #damageFlash{position:absolute;inset:0;pointer-events:none;z-index:7;opacity:0;background:radial-gradient(ellipse at center,rgba(255,0,0,.35),rgba(150,0,0,.65))}
+  #whisperVeil{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:0;transition:opacity .4s;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.25) 3px 5px)}
+  #letterboxTop,#letterboxBottom{position:absolute;left:0;right:0;height:0;background:#000;z-index:8;transition:height .8s}
+  #letterboxTop{top:0}#letterboxBottom{bottom:0}
+  body.cine #letterboxTop,body.cine #letterboxBottom{height:9vh}
   /* HUD */
-  #hud { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
-  #topBar {
-    position: absolute; top: 0; left: 0; right: 0;
-    display: flex; justify-content: space-between; align-items: flex-start;
-    padding: 16px; gap: 12px;
-  }
-  #timeBox {
-    background: rgba(18, 17, 15, 0.86);
-    border: 1px solid var(--hairline);
-    border-radius: 12px;
-    padding: 8px 16px;
-    min-width: 176px;
-  }
-  #clockEl {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: 20px;
-    font-weight: 500;
-    color: var(--accent);
-    line-height: 1.2;
-  }
-  #actEl { font-size: 12px; font-weight: 500; color: var(--text-primary); margin-top: 2px; }
-  #dateEl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-
-  #objectiveBox {
-    flex: 1; max-width: 520px;
-    background: rgba(18, 17, 15, 0.86);
-    border: 1px solid var(--hairline);
-    border-left: 2px solid var(--accent);
-    border-radius: 12px;
-    padding: 8px 16px;
-  }
-  #objectiveLabel { font-size: 12px; font-weight: 500; color: var(--accent); }
-  #objectiveEl { font-size: 14px; color: var(--text-primary); margin-top: 2px; line-height: 1.4; }
-
-  #statusBox {
-    background: rgba(18, 17, 15, 0.86);
-    border: 1px solid var(--hairline);
-    border-radius: 12px;
-    padding: 8px 12px;
-    min-width: 224px;
-    margin-right: 48px;
-  }
-  .meterRow {
-    display: flex; align-items: center; gap: 8px;
-    height: 20px; font-size: 12px;
-  }
-  .meterIco {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 16px; color: var(--text-muted); flex-shrink: 0;
-  }
-  .meter {
-    flex: 1; height: 6px;
-    background: var(--bg-raised);
-    border: 1px solid var(--hairline);
-    border-radius: 4px; overflow: hidden;
-  }
-  .meter > div {
-    height: 100%; width: 100%; border-radius: 4px;
-    transition: width 0.3s var(--ease);
-  }
-  .meterVal {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    width: 36px; text-align: right; color: var(--text-secondary); font-size: 12px;
-  }
-  #oilFill { background: var(--accent); }
-  #sanFill { background: var(--positive); }
-  #hpFill { background: var(--negative); }
-
-  #invRow {
-    display: flex; gap: 12px; margin-top: 8px;
-    font-family: var(--font-mono); font-variant-numeric: tabular-nums;
-    font-size: 12px; color: var(--text-secondary); flex-wrap: wrap;
-  }
-
-  #lanternTag {
-    position: absolute; left: 16px; top: 104px;
-    font-family: var(--font-mono); font-size: 12px;
-    color: var(--text-secondary);
-    background: rgba(18, 17, 15, 0.86);
-    border: 1px solid var(--hairline);
-    padding: 4px 12px; border-radius: 6px;
-  }
-  #lanternTag.lowOil {
-    color: var(--negative);
-    border-color: rgba(229, 72, 77, 0.45);
-  }
-
-  #promptEl {
-    position: absolute; left: 50%; top: calc(50% + 28px);
-    transform: translateX(-50%);
-    background: rgba(18, 17, 15, 0.9);
-    border: 1px solid var(--hairline-strong);
-    color: var(--text-primary);
-    padding: 4px 12px; border-radius: 8px;
-    font-size: 13px; white-space: nowrap;
-  }
-  #promptKey {
-    display: inline-block;
-    font-family: var(--font-mono); font-weight: 600; font-size: 12px;
-    background: var(--accent); color: #12110f;
-    border-radius: 4px; padding: 0 6px; margin-right: 8px;
-  }
-
-  #subtitleEl {
-    position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%);
-    max-width: 720px; text-align: center;
-    font-family: var(--font-display); font-size: 17px;
-    color: var(--text-primary);
-    text-shadow: 0 2px 8px #000;
-    line-height: 1.45;
-  }
-
-  #whisperWarn {
-    position: absolute; left: 50%; top: 22%; transform: translateX(-50%);
-    text-align: center;
-  }
-  #whisperTxt {
-    font-family: var(--font-display); font-size: 28px; font-weight: 500;
-    color: var(--negative); text-shadow: 0 2px 8px #000;
-  }
-  #whisperSub { color: var(--text-primary); font-size: 14px; margin-top: 4px; }
-
-  #centerDot {
-    position: absolute; left: 50%; top: 50%;
-    width: 4px; height: 4px; margin: -2px; border-radius: 50%;
-    background: rgba(239, 233, 222, 0.7);
-    transition: width 0.2s var(--ease), height 0.2s var(--ease), margin 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease);
-  }
-  #centerDot.on {
-    width: 24px; height: 24px; margin: -12px;
-    border: 1.5px solid var(--accent); background: transparent;
-  }
-  #ringPulse {
-    position: absolute; left: 50%; top: 50%;
-    width: 24px; height: 24px; margin: -12px; border-radius: 50%;
-    border: 1px solid var(--accent); opacity: 0; pointer-events: none;
-  }
-  #ringPulse.go { animation: ringGo 0.5s var(--ease); }
-  @keyframes ringGo { from { transform: scale(0.6); opacity: 0.85; } to { transform: scale(1.7); opacity: 0; } }
-
+  #hud{position:absolute;inset:0;z-index:10;pointer-events:none}
+  #topBar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;gap:10px}
+  #timeBox{background:rgba(8,5,2,.72);border:1px solid #6b5320;border-radius:8px;padding:7px 12px;min-width:170px;box-shadow:0 0 18px rgba(255,180,60,.12)}
+  #clockEl{font-size:22px;color:#ffd98a;letter-spacing:1px;text-shadow:0 0 12px rgba(255,180,60,.6)}
+  #actEl{font-size:11px;color:#ff9d5c;letter-spacing:.5px}
+  #dateEl{font-size:10px;color:#9a8a66}
+  #objectiveBox{flex:1;max-width:520px;background:rgba(8,5,2,.66);border:1px solid #4a3a1c;border-left:3px solid #ffb43c;border-radius:6px;padding:7px 12px}
+  #objectiveLabel{font-size:10px;color:#ffb43c;letter-spacing:2px}
+  #objectiveEl{font-size:14px;color:#f3e6c2}
+  #statusBox{background:rgba(8,5,2,.72);border:1px solid #6b5320;border-radius:8px;padding:7px 10px;min-width:210px;margin-right:48px}
+  .meterRow{display:flex;align-items:center;gap:6px;margin:3px 0;font-size:12px}
+  .meterIco{display:inline-block;min-width:46px;font-size:10px;letter-spacing:1px;color:#ffcf7a}
+  .meter{flex:1;height:9px;background:#221809;border:1px solid #5a451f;border-radius:6px;overflow:hidden}
+  .meter>div{height:100%;width:100%;border-radius:6px;transition:width .3s}
+  #oilFill{background:linear-gradient(90deg,#ff9d2e,#ffe28a)}
+  #sanFill{background:linear-gradient(90deg,#7b5cff,#c9b8ff)}
+  #hpFill{background:linear-gradient(90deg,#c81e1e,#ff7a7a)}
+  #invRow{display:flex;gap:8px;margin-top:5px;font-size:12px;color:#ffe2a8;flex-wrap:wrap}
+  #lanternTag{position:absolute;left:12px;top:110px;font-size:11px;color:#ffcf7a;background:rgba(0,0,0,.55);border:1px solid #6b5320;padding:2px 8px;border-radius:20px;letter-spacing:1px}
+  #lanternTag.lowOil{color:#ff6a5a;border-color:#a03020;animation:oilPulse 1s infinite alternate}
+  @keyframes oilPulse{from{box-shadow:0 0 4px rgba(255,60,30,.2)}to{box-shadow:0 0 16px rgba(255,60,30,.75)}}
+  /* minimal look-gated prompt: small pill under the crosshair */
+  #promptEl{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);background:rgba(8,5,2,.72);border:1px solid rgba(255,207,122,.55);color:#ffe9bd;padding:5px 12px;border-radius:20px;font-size:13px;white-space:nowrap;box-shadow:0 0 18px rgba(255,190,80,.18)}
+  #promptKey{display:inline-block;background:#ffcf7a;color:#201400;font-weight:bold;border-radius:5px;padding:0 7px;margin-right:7px;font-size:12px}
+  #subtitleEl{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);max-width:80%;text-align:center;font-size:17px;font-style:italic;color:#ffe9bd;text-shadow:0 2px 8px #000,0 0 20px rgba(255,150,50,.35);line-height:1.45}
+  #whisperWarn{position:absolute;left:50%;top:22%;transform:translateX(-50%);text-align:center;animation:pulseW 0.7s infinite alternate}
+  #whisperTxt{font-size:30px;font-weight:bold;color:#ff2e2e;text-shadow:0 0 24px #ff0000,0 2px 4px #000;letter-spacing:2px}
+  #whisperSub{color:#ffd0d0;font-size:14px}
+  @keyframes pulseW{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.06)}}
+  #centerDot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,230,170,.7);box-shadow:0 0 6px rgba(255,200,100,.8);transition:all .22s ease}
+  #centerDot.on{width:26px;height:26px;margin:-13px;border:2px solid rgba(255,207,122,.95);background:transparent;box-shadow:0 0 14px rgba(255,190,80,.5),inset 0 0 8px rgba(255,190,80,.25)}
+  #ringPulse{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;border:1px solid rgba(255,207,122,.7);opacity:0;pointer-events:none}
+  #ringPulse.go{animation:ringGo .6s ease-out}
+  @keyframes ringGo{from{transform:scale(.6);opacity:.9}to{transform:scale(1.8);opacity:0}}
   /* VHS intro card */
-  #introCard {
-    position: absolute; inset: 0; z-index: 20;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 8px; background: #000; opacity: 0;
-    transition: opacity 1s var(--ease); pointer-events: none;
-    font-family: var(--font-mono);
-  }
-  #introCard.show { opacity: 1; }
-  #introPlay { align-self: flex-start; margin-left: 8%; color: var(--text-primary); font-size: 14px; }
-  #introMain { color: var(--text-primary); font-size: clamp(20px, 4vw, 36px); }
-  #introSub { color: var(--text-muted); font-size: 13px; }
-
-  #toastCtn {
-    position: absolute; right: 16px; bottom: 56px;
-    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
-  }
-  .toast {
-    background: rgba(18, 17, 15, 0.92);
-    border: 1px solid var(--hairline-strong);
-    color: var(--text-primary);
-    padding: 8px 12px; border-radius: 8px; font-size: 13px;
-    animation: tin 0.25s var(--ease); max-width: 320px;
-  }
-  @keyframes tin { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
-
-  #mapBtn, #pauseBtn {
-    position: absolute; right: 16px;
-    width: 36px; height: 36px;
-    display: inline-flex; align-items: center; justify-content: center;
-    border-radius: 8px; border: 1px solid var(--hairline-strong);
-    background: rgba(18, 17, 15, 0.86); color: var(--text-secondary);
-    cursor: pointer; pointer-events: auto;
-    transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
-  }
-  #pauseBtn { top: 16px; }
-  #mapBtn { top: 112px; }
-  #mapBtn:hover, #pauseBtn:hover { background: var(--bg-raised); color: var(--text-primary); }
-
+  #introCard{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#000;opacity:0;transition:opacity 1.1s ease;pointer-events:none;font-family:'Courier New',monospace}
+  #introCard.show{opacity:1}
+  #introPlay{align-self:flex-start;margin-left:8%;color:#fff;font-size:18px;letter-spacing:2px;text-shadow:0 0 8px rgba(255,255,255,.6)}
+  #introMain{color:#f2ede0;font-size:clamp(22px,5vw,44px);letter-spacing:4px;text-shadow:2px 0 rgba(255,0,80,.45),-2px 0 rgba(0,180,255,.45);animation:vhsJit 3.2s steps(2) infinite}
+  #introSub{color:#9aa3b2;font-size:13px;letter-spacing:3px}
+  @keyframes vhsJit{0%,92%{transform:none;opacity:1}93%{transform:translateX(-3px);opacity:.7}96%{transform:translateX(2px);opacity:1}100%{transform:none}}
+  #toastCtn{position:absolute;right:14px;bottom:56px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  .toast{background:rgba(12,8,3,.9);border:1px solid #8a6a25;color:#ffe2a0;padding:7px 12px;border-radius:7px;font-size:13px;animation:tin .3s ease-out;max-width:300px}
+  @keyframes tin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+  #mapBtn{position:absolute;right:12px;top:112px;width:40px;height:40px;border-radius:10px;border:1px solid #8a6a25;background:linear-gradient(180deg,#e8d5a8,#c9a95e);color:#2a1c08;font-size:19px;cursor:pointer;pointer-events:auto;box-shadow:0 0 14px rgba(0,0,0,.6)}
+  #mapBtn:hover{filter:brightness(1.1)}
   /* weathered parchment floorplan */
-  #mapModal {
-    position: absolute; inset: 0; z-index: 25;
-    background: rgba(0, 0, 0, 0.78);
-    display: flex; align-items: center; justify-content: center; padding: 16px;
-  }
-  #mapPaper {
-    max-width: 480px; width: 100%;
-    background: linear-gradient(160deg, #e8d5a8 0%, #d9bd85 45%, #c8a76a 100%);
-    color: #2a1c08; border-radius: 8px; padding: 20px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
-    max-height: 92vh; overflow-y: auto; border: 1px solid #7a5a28;
-  }
-  #mapHead { font-family: var(--font-display); font-size: 16px; color: #2a1c08; text-align: center; font-weight: 500; }
-  #mapSub { font-size: 12px; color: #5e441d; text-align: center; margin: 4px 0 12px; }
-  #mapCanvas {
-    display: block; width: 100%; height: auto;
-    background: rgba(255, 244, 214, 0.35);
-    border: 1px solid rgba(122, 90, 40, 0.45); border-radius: 4px;
-  }
-  #mapHint { margin-top: 8px; font-size: 12px; color: #5e441d; text-align: center; }
-
-  #hintBar {
-    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
-    font-size: 12px; color: var(--text-muted);
-    background: rgba(18, 17, 15, 0.82); border: 1px solid var(--hairline);
-    padding: 4px 12px; border-radius: 8px; white-space: nowrap;
-  }
-  #hintBar b { color: var(--text-primary); font-weight: 500; }
-
+  #mapModal{position:absolute;inset:0;z-index:25;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+  #mapPaper{max-width:480px;width:100%;background:linear-gradient(160deg,#e8d5a8 0%,#d9bd85 45%,#c8a76a 100%);color:#2a1c08;border-radius:4px;padding:20px 20px 14px;box-shadow:0 0 60px rgba(0,0,0,.9),inset 0 0 60px rgba(120,70,20,.3);transform:rotate(.5deg);max-height:92vh;overflow-y:auto;border:1px solid #7a5a28}
+  #mapHead{font-size:14px;letter-spacing:3px;color:#4a2c0c;text-align:center;font-weight:bold}
+  #mapSub{font-size:11px;font-style:italic;color:#7a5a28;text-align:center;margin:2px 0 8px}
+  #mapCanvas{display:block;width:100%;height:auto;background:radial-gradient(ellipse at 50% 40%,rgba(255,244,214,.5),rgba(120,70,20,.12));border:1px solid rgba(122,90,40,.5);border-radius:2px}
+  #mapHint{margin-top:8px;font-size:11px;color:#7a4a12;text-align:center;font-style:italic}
+  #hintBar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;color:#8a7a55;background:rgba(0,0,0,.5);padding:3px 12px;border-radius:12px;white-space:nowrap}
   /* loading + title */
-  #loading {
-    position: absolute; inset: 0; z-index: 40;
-    background: var(--bg-deep);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .loadBox { text-align: center; }
-  .loadTitle { font-family: var(--font-display); font-size: 32px; font-weight: 400; color: var(--text-primary); }
-  .loadSub { color: var(--text-secondary); font-size: 14px; margin: 8px 0 16px; }
-  .loadBar {
-    width: 280px; height: 6px;
-    background: var(--bg-raised); border: 1px solid var(--hairline);
-    border-radius: 4px; margin: 0 auto; overflow: hidden;
-  }
-  #loadFill { height: 100%; width: 5%; background: var(--accent); transition: width 0.3s var(--ease); }
-  #loadTxt { margin-top: 12px; font-size: 12px; color: var(--text-muted); }
-
-  #titleScreen {
-    position: absolute; inset: 0; z-index: 30;
-    overflow-y: auto; background: var(--bg-deep);
-    padding: 32px 16px;
-  }
-  .titleInner {
-    position: relative; max-width: 640px; margin: 0 auto;
-    padding: 24px; background: var(--bg-card);
-    border: 1px solid var(--hairline); border-radius: 16px;
-  }
-  .kicker { font-size: 12px; color: var(--accent); font-family: var(--font-mono); }
-  .gameTitle {
-    font-family: var(--font-display);
-    margin: 8px 0 4px; font-size: 48px; font-weight: 400;
-    line-height: 1.05; letter-spacing: -0.02em; color: var(--text-primary);
-  }
-  .gameTitle .yr { color: var(--accent); font-size: 32px; }
-  .tagline { color: var(--text-secondary); font-size: 15px; margin-bottom: 16px; }
-  .storyBox {
-    font-size: 14px; line-height: 1.6; color: var(--text-primary);
-    background: var(--bg-page); border: 1px solid var(--hairline);
-    border-radius: 12px; padding: 16px;
-  }
-  .storyBox p { margin: 0 0 12px; }
-  .storyBox p:last-child { margin-bottom: 0; }
-  .rules { margin: 8px 0 12px 20px; padding: 0; }
-  .rules li { margin: 4px 0; color: var(--text-primary); }
-  .dim { color: var(--text-secondary); }
-  .dim2 { color: var(--text-muted); }
-
-  .ctrlGrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0; }
-  .ctrlGrid div {
-    background: var(--bg-page); border: 1px solid var(--hairline);
-    border-radius: 8px; padding: 8px 4px; text-align: center;
-  }
-  .ctrlGrid b {
-    display: inline-block; font-family: var(--font-mono); font-weight: 500;
-    color: var(--text-primary); font-size: 12px;
-    background: var(--bg-raised); border: 1px solid var(--hairline);
-    border-radius: 4px; padding: 2px 6px; margin-bottom: 4px;
-  }
-  .ctrlGrid span { display: block; font-size: 12px; color: var(--text-muted); }
-
-  #startBtn, #continueBtn, #againBtn {
-    display: block; width: 100%; height: 44px; margin-top: 12px; padding: 0 16px;
-    font-size: 15px; font-family: var(--font-ui); font-weight: 500;
-    border-radius: 8px; cursor: pointer; pointer-events: auto;
-    transition: background-color 0.15s var(--ease), transform 0.12s var(--ease);
-  }
-  #startBtn, #againBtn {
-    color: #12110f; background: var(--accent); border: none;
-  }
-  #startBtn:hover, #againBtn:hover { background: var(--accent-hover); }
-  #startBtn:active, #againBtn:active, #continueBtn:active { transform: scale(0.98); }
-
-  #continueBtn {
-    background: var(--bg-raised); color: var(--text-primary);
-    border: 1px solid var(--hairline-strong);
-  }
-  #continueBtn:hover { background: #2f2c28; }
-
-  .foot { text-align: center; font-size: 12px; margin-top: 12px; color: var(--text-secondary); }
-
+  #loading{position:absolute;inset:0;z-index:40;background:#050302;display:flex;align-items:center;justify-content:center}
+  .loadBox{text-align:center}
+  .loadTitle{font-size:34px;letter-spacing:6px;color:#ffcf7a}
+  .loadSub{color:#8a7a55;font-style:italic;margin:6px 0 16px}
+  .loadBar{width:280px;height:8px;background:#221809;border:1px solid #5a451f;border-radius:6px;margin:0 auto;overflow:hidden}
+  #loadFill{height:100%;width:5%;background:linear-gradient(90deg,#ff9d2e,#ffe28a);transition:width .3s}
+  #loadTxt{margin-top:10px;font-size:12px;color:#9a8a66}
+  #titleScreen{position:absolute;inset:0;z-index:30;overflow-y:auto;background:radial-gradient(ellipse at 50% 20%,#2a1408 0%,#0d0704 55%,#000 100%)}
+  .titleRain{position:absolute;inset:0;opacity:.25;background:repeating-linear-gradient(105deg,transparent 0 9px,rgba(150,180,220,.35) 9px 10px);animation:rainMove .5s linear infinite}
+  @keyframes rainMove{from{background-position:0 0}to{background-position:-20px 40px}}
+  .titleInner{position:relative;max-width:640px;margin:4vh auto 6vh;padding:26px 26px 34px;background:rgba(5,3,2,.82);border:1px solid #6b5320;border-radius:14px;box-shadow:0 0 60px rgba(255,150,40,.12)}
+  .kicker{font-size:11px;letter-spacing:3px;color:#ff9d5c;text-align:center}
+  .gameTitle{margin:6px 0 2px;text-align:center;font-size:52px;letter-spacing:4px;color:#ffdf9e;text-shadow:0 0 30px rgba(255,140,30,.5),0 4px 0 #4a2400}
+  .gameTitle .yr{color:#ff9d5c;font-size:30px}
+  .tagline{text-align:center;color:#c8ab72;font-style:italic;margin-bottom:14px}
+  .storyBox{font-size:14.5px;line-height:1.55;color:#e8dcc0;background:rgba(255,190,90,.05);border:1px solid #4a3a1c;border-radius:8px;padding:12px 14px}
+  .storyBox p{margin:8px 0}
+  .rules{margin:8px 0 8px 20px;padding:0}
+  .rules li{margin:4px 0;color:#ffe2a0}
+  .dim{color:#9a8a66}.dim2{color:#6a5a3a}
+  .ctrlGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
+  .ctrlGrid div{background:#120c05;border:1px solid #4a3a1c;border-radius:7px;padding:6px 4px;text-align:center}
+  .ctrlGrid b{display:block;color:#ffcf7a;font-size:13px}
+  .ctrlGrid span{font-size:11px;color:#9a8a66}
+  #startBtn,#continueBtn,#againBtn{display:block;width:100%;margin-top:10px;padding:13px;font-size:18px;font-family:inherit;font-weight:bold;color:#1d1000;background:linear-gradient(180deg,#ffd98a,#e09a2e);border:none;border-radius:9px;cursor:pointer;letter-spacing:1px;pointer-events:auto}
+  #startBtn:hover,#againBtn:hover{filter:brightness(1.12)}
+  #continueBtn{background:linear-gradient(180deg,#c9b8ff,#7b5cff);color:#12082e}
+  .foot{text-align:center;font-size:12px;margin-top:10px;color:#9a8a66}
   /* note modal */
-  #noteModal {
-    position: absolute; inset: 0; z-index: 25;
-    background: rgba(0, 0, 0, 0.78);
-    display: flex; align-items: center; justify-content: center; padding: 16px;
-  }
-  #notePaper {
-    max-width: 520px; width: 100%;
-    background: linear-gradient(180deg, #e8d5a8, #d3b982);
-    color: #2a1c08; border-radius: 8px; padding: 24px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.75);
-    max-height: 80vh; overflow-y: auto;
-  }
-  #noteHead {
-    font-family: var(--font-display); font-size: 15px; font-weight: 500;
-    color: #5e3b12; border-bottom: 1px solid rgba(94, 59, 18, 0.25);
-    padding-bottom: 8px; margin-bottom: 12px;
-  }
-  #noteBody { font-family: var(--font-display); font-size: 15px; line-height: 1.65; white-space: pre-wrap; }
-  #noteHint { margin-top: 16px; font-size: 12px; color: #5e3b12; text-align: center; }
-
+  #noteModal{position:absolute;inset:0;z-index:25;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+  #notePaper{max-width:520px;width:100%;background:linear-gradient(180deg,#e8d5a8,#d3b982);color:#2a1c08;border-radius:4px;padding:26px 28px;box-shadow:0 0 60px rgba(0,0,0,.9),inset 0 0 60px rgba(120,70,20,.25);transform:rotate(-.6deg);max-height:80vh;overflow-y:auto}
+  #noteHead{font-size:13px;letter-spacing:3px;color:#7a4a12;border-bottom:1px solid #7a4a1244;padding-bottom:8px;margin-bottom:10px}
+  #noteBody{font-size:15.5px;line-height:1.65;white-space:pre-wrap}
+  #noteHint{margin-top:14px;font-size:12px;color:#7a4a12;text-align:center}
   /* ending */
-  #endingScreen {
-    position: absolute; inset: 0; z-index: 35;
-    background: var(--bg-deep);
-    display: flex; align-items: center; justify-content: center; padding: 24px;
-  }
-  #endingInner { max-width: 560px; text-align: left; }
-  #endingKicker { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
-  #endingTitle {
-    font-family: var(--font-display); font-size: 40px; font-weight: 400;
-    margin: 8px 0 12px; color: var(--text-primary); line-height: 1.1;
-  }
-  #endingDesc { font-size: 15px; line-height: 1.65; color: var(--text-secondary); white-space: pre-wrap; }
-  #endingStats { font-family: var(--font-mono); margin: 16px 0; font-size: 12px; color: var(--text-muted); }
-
+  #endingScreen{position:absolute;inset:0;z-index:35;background:#000;display:flex;align-items:center;justify-content:center;padding:20px}
+  #endingInner{max-width:560px;text-align:center}
+  #endingKicker{letter-spacing:4px;font-size:12px;color:#8a7a55}
+  #endingTitle{font-size:56px;margin:8px 0;color:#ffdf9e;letter-spacing:3px}
+  #endingDesc{font-size:16px;line-height:1.7;color:#e8dcc0}
+  #endingStats{margin:14px 0;font-size:13px;color:#9a8a66}
   /* touch */
-  #touchUI { position: absolute; inset: 0; z-index: 11; pointer-events: none; }
-  #joyBase {
-    position: absolute; left: 24px; bottom: 32px;
-    width: 120px; height: 120px; border-radius: 50%;
-    background: rgba(239, 233, 222, 0.06); border: 1px solid var(--hairline-strong);
-    pointer-events: auto;
-  }
-  #joyKnob {
-    position: absolute; left: 38px; top: 38px;
-    width: 44px; height: 44px; border-radius: 50%;
-    background: rgba(217, 155, 56, 0.45);
-  }
-  #touchBtns { position: absolute; right: 16px; bottom: 32px; display: flex; gap: 8px; pointer-events: auto; }
-  #touchBtns button {
-    width: 48px; height: 48px; border-radius: 50%;
-    border: 1px solid var(--hairline-strong);
-    background: rgba(18, 17, 15, 0.86); color: var(--text-primary);
-    font-size: 15px; font-weight: 500;
-    display: inline-flex; align-items: center; justify-content: center;
-  }
-
+  #touchUI{position:absolute;inset:0;z-index:11;pointer-events:none}
+  #joyBase{position:absolute;left:22px;bottom:30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid #6b5320;pointer-events:auto}
+  #joyKnob{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:rgba(255,207,122,.4)}
+  #touchBtns{position:absolute;right:16px;bottom:30px;display:flex;gap:8px;pointer-events:auto}
+  #touchBtns button{width:54px;height:54px;border-radius:50%;border:1px solid #ffcf7a;background:rgba(0,0,0,.6);color:#ffcf7a;font-size:18px;font-weight:bold}
   /* pause */
-  #pauseMenu {
-    position: absolute; inset: 0; z-index: 30;
-    background: rgba(0, 0, 0, 0.78);
-    display: flex; align-items: center; justify-content: center; padding: 16px;
-  }
-  #pauseBox {
-    max-width: 440px; width: 100%;
-    background: var(--bg-card); border: 1px solid var(--hairline);
-    border-radius: 16px; padding: 24px;
-  }
-  #pauseHead { font-family: var(--font-display); font-size: 22px; font-weight: 400; color: var(--text-primary); }
-  .psub { color: var(--text-muted); font-size: 13px; margin: 4px 0 16px; }
-  .setRow { display: block; font-size: 13px; color: var(--text-secondary); margin: 12px 0; }
-  .setRow input[type=range] { width: 100%; accent-color: var(--accent); margin-top: 8px; }
-  .setRow span { float: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-primary); }
-  #qRow { display: flex; gap: 8px; margin-top: 8px; }
-  #qRow button {
-    flex: 1; height: 36px; border-radius: 8px;
-    border: 1px solid var(--hairline); background: var(--bg-page);
-    color: var(--text-secondary); font-family: var(--font-ui); font-size: 13px;
-    cursor: pointer; pointer-events: auto;
-    transition: background-color 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
-  }
-  #qRow button.on {
-    border-color: var(--accent); color: var(--text-primary); background: var(--bg-raised);
-  }
-  #resumeBtn, #restartBtn {
-    display: block; width: 100%; height: 40px; margin-top: 12px;
-    font-size: 14px; font-family: var(--font-ui); font-weight: 500;
-    border-radius: 8px; cursor: pointer; pointer-events: auto;
-    transition: background-color 0.15s var(--ease), transform 0.12s var(--ease);
-  }
-  #resumeBtn { background: var(--accent); color: #12110f; border: none; }
-  #resumeBtn:hover { background: var(--accent-hover); }
-  #restartBtn { background: var(--bg-raised); color: var(--text-primary); border: 1px solid var(--hairline-strong); }
-  #restartBtn:hover { background: #2f2c28; }
-
-  @media (max-width: 760px) {
-    .gameTitle { font-size: 36px; }
-    .ctrlGrid { grid-template-columns: repeat(2, 1fr); }
-    #objectiveBox { display: none; }
-    #hintBar { display: none; }
-    #mapBtn { top: 136px; right: 16px; }
-    #timeBox { min-width: 132px; }
-    #statusBox { min-width: 160px; }
+  #pauseBtn{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:1px solid #6b5320;background:rgba(8,5,2,.72);color:#ffcf7a;font-size:17px;cursor:pointer;pointer-events:auto}
+  #pauseBtn:hover{background:rgba(40,25,8,.9)}
+  #pauseMenu{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+  #pauseBox{max-width:440px;width:100%;background:rgba(5,3,2,.94);border:1px solid #6b5320;border-radius:12px;padding:22px 22px 18px;box-shadow:0 0 60px rgba(255,150,40,.15)}
+  #pauseHead{font-size:20px;letter-spacing:2px;color:#ffdf9e;text-align:center}
+  .psub{text-align:center;color:#9a8a66;font-size:12px;font-style:italic;margin:4px 0 14px}
+  .setRow{display:block;font-size:13px;color:#e8dcc0;margin:12px 0}
+  .setRow input[type=range]{width:100%;accent-color:#ffb43c;margin-top:6px}
+  .setRow span{float:right;color:#ffcf7a}
+  #qRow{display:flex;gap:8px;margin-top:8px}
+  #qRow button{flex:1;padding:9px 4px;border-radius:8px;border:1px solid #4a3a1c;background:#120c05;color:#9a8a66;font-family:inherit;font-size:12px;cursor:pointer;pointer-events:auto}
+  #qRow button.on{border-color:#ffcf7a;color:#ffe2a0;background:#2a1a08;box-shadow:0 0 14px rgba(255,180,60,.25)}
+  #resumeBtn,#restartBtn{display:block;width:100%;margin-top:10px;padding:12px;font-size:15px;font-family:inherit;font-weight:bold;border:none;border-radius:9px;cursor:pointer;pointer-events:auto;letter-spacing:1px}
+  #resumeBtn{background:linear-gradient(180deg,#ffd98a,#e09a2e);color:#1d1000}
+  #restartBtn{background:#1a1208;color:#ffcf7a;border:1px solid #6b5320}
+  @media (max-width:760px){
+    .gameTitle{font-size:36px}.ctrlGrid{grid-template-columns:repeat(2,1fr)}
+    #objectiveBox{display:none}#hintBar{display:none}
+    #mapBtn{top:140px;right:10px}
+    #timeBox{min-width:130px}#statusBox{min-width:150px}
   }
 </style>
 
@@ -714,5 +501,6 @@
   };
 </script>
 <script type="module" src="src/main.js"></script>
+<script src="src/showcase.js"></script>
 </body>
 </html>
