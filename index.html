@@ -24,6 +24,18 @@
   </script>
 </head>
 <body>
+<script>
+/* Deploy entry point: the landing page (#showcase) always opens first.
+   The game is entered only via PLAY NOW (see src/showcase.js enterGame).
+   Runs before #app is parsed/painted so the game title screen never flashes. */
+(function () {
+  try {
+    if (!window.location.hash) history.replaceState(null, '', '#showcase');
+  } catch (ignored) {}
+  document.documentElement.classList.add('showcase-mode');
+  if (document.body) document.body.classList.add('showcase-mode');
+})();
+</script>
 <div id="app">
   <div id="sceneCtn"></div>
 
@@ -72,7 +84,7 @@
     <div id="promptEl" hidden><span id="promptKey">E</span> <span id="promptTxt">Take</span></div>
     <div id="subtitleEl"></div>
     <div id="whisperWarn" hidden>
-      <div id="whisperTxt">! DO NOT LOOK BACK !</div>
+      <div id="whisperTxt">Do not look back</div>
       <div id="whisperSub">Stare straight ahead… hold your breath…</div>
     </div>
     <div id="centerDot"></div>
@@ -98,7 +110,7 @@
     <div class="titleRain"></div>
     <div class="titleInner">
       <div class="kicker">1994 • UTTAR PRADESH • NEW MOON NIGHT</div>
-      <h1 class="gameTitle">PEEPALGAON<span class="yr">: 1994</span></h1>
+      <h2 class="gameTitle">PEEPALGAON<span class="yr">: 1994</span></h2>
       <div class="tagline">“The Final Watch” — survive until 6 AM.</div>
       <div class="storyBox">
         <p>Your grandfather is dead. You came to <b>Peepalgaon</b> to claim the papers for the ancestral mansion — sign them, sell it, and return to the city.</p>
@@ -225,9 +237,9 @@
           <button id="scGalBtn" class="sc-tbtn" type="button">▷ &nbsp;SEE THE EVIDENCE</button>
           <button id="scPlayBtn" class="sc-buy big" type="button">PLAY NOW</button>
         </div>
-        <div class="sc-plats"><span>FREE IN BROWSER</span><span>HEADPHONES A MUST</span><span>3 ENDINGS</span></div>
+        <div class="sc-plats"><span>FREE IN BROWSER</span><span>HEADPHONES RECOMMENDED</span><span>3 ENDINGS</span></div>
       </div>
-      <div class="sc-heroFig"><img src="src/images/shot-face.jpg" alt="The face of the Brahmarakshas — red eyes in the dark"></div>
+      <div class="sc-heroFig"><img src="src/images/demon-face-cutout.webp" alt="The face of the Brahmarakshas — glowing eyes in the dark"></div>
     </div>
   </section>
   <div class="tear light" aria-hidden="true"></div>
@@ -381,7 +393,7 @@
   .meter{flex:1;height:9px;background:#221809;border:1px solid #5a451f;border-radius:6px;overflow:hidden}
   .meter>div{height:100%;width:100%;border-radius:6px;transition:width .3s}
   #oilFill{background:linear-gradient(90deg,#ff9d2e,#ffe28a)}
-  #sanFill{background:linear-gradient(90deg,#7b5cff,#c9b8ff)}
+  #sanFill{background:linear-gradient(90deg,#2d8a61,#4cc38a)}
   #hpFill{background:linear-gradient(90deg,#c81e1e,#ff7a7a)}
   #invRow{display:flex;gap:8px;margin-top:5px;font-size:12px;color:#ffe2a8;flex-wrap:wrap}
   #lanternTag{position:absolute;left:12px;top:110px;font-size:11px;color:#ffcf7a;background:rgba(0,0,0,.55);border:1px solid #6b5320;padding:2px 8px;border-radius:20px;letter-spacing:1px}
@@ -395,7 +407,7 @@
   #whisperTxt{font-size:30px;font-weight:bold;color:#ff2e2e;text-shadow:0 0 24px #ff0000,0 2px 4px #000;letter-spacing:2px}
   #whisperSub{color:#ffd0d0;font-size:14px}
   @keyframes pulseW{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.06)}}
-  #centerDot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,230,170,.7);box-shadow:0 0 6px rgba(255,200,100,.8);transition:all .22s ease}
+  #centerDot{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,230,170,.7);box-shadow:0 0 6px rgba(255,200,100,.8);transition:width .22s ease,height .22s ease,margin .22s ease,border-color .22s ease,background-color .22s ease}
   #centerDot.on{width:26px;height:26px;margin:-13px;border:2px solid rgba(255,207,122,.95);background:transparent;box-shadow:0 0 14px rgba(255,190,80,.5),inset 0 0 8px rgba(255,190,80,.25)}
   #ringPulse{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;border:1px solid rgba(255,207,122,.7);opacity:0;pointer-events:none}
   #ringPulse.go{animation:ringGo .6s ease-out}
@@ -447,7 +459,7 @@
   .ctrlGrid span{font-size:11px;color:#9a8a66}
   #startBtn,#continueBtn,#againBtn{display:block;width:100%;margin-top:10px;padding:13px;font-size:18px;font-family:inherit;font-weight:bold;color:#1d1000;background:linear-gradient(180deg,#ffd98a,#e09a2e);border:none;border-radius:9px;cursor:pointer;letter-spacing:1px;pointer-events:auto}
   #startBtn:hover,#againBtn:hover{filter:brightness(1.12)}
-  #continueBtn{background:linear-gradient(180deg,#c9b8ff,#7b5cff);color:#12082e}
+  #continueBtn{background:#241c12;color:#ffdf9e;border:1px solid #8a6a25}
   .foot{text-align:center;font-size:12px;margin-top:10px;color:#9a8a66}
   /* note modal */
   #noteModal{position:absolute;inset:0;z-index:25;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}

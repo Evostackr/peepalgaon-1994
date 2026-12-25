@@ -1797,7 +1797,7 @@ function endGame(kind, title, desc) {
   sc.hidden = false;
   $('endingKicker').textContent = kind === 'death' ? 'YOU DIED' : '6 AM — ' + fmtClock();
   $('endingTitle').textContent = title;
-  $('endingTitle').style.color = kind === 'good' ? '#ffe9a8' : kind === 'secret' ? '#c9b8ff' : '#ff7a6a';
+  $('endingTitle').style.color = kind === 'good' ? '#ffe9a8' : kind === 'secret' ? '#d99b38' : '#ff7a6a';
   $('endingDesc').innerText = desc;
   const mins = Math.floor(S.playT / 60), secs = Math.floor(S.playT % 60);
   $('endingStats').textContent = `${mins}m ${secs}s survived • Coins ${S.coins}/4 • Book ${S.hasPothi ? 'recovered' : 'missing'} • Truth ${S.secretFound ? 'known' : 'buried'} • Health ${Math.round(S.hp)} • Mind ${Math.round(S.sanity)}`;

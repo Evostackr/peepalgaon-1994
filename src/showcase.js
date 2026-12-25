@@ -36,11 +36,11 @@
 
   var CHARS = [
     { name: 'THE HEIR', img: 'src/images/shot-title.jpg', alt: 'The heir before the mansion',
-      desc: 'You — the grandson who came back to sell the mansion and leave before dark. The washed-out bridge had other plans. Survive until 6 AM and the papers will not matter anymore.' },
-    { name: 'THE BRAHMARAKSHAS', img: 'src/images/shot-face.jpg', alt: 'The face of the Brahmarakshas',
-      desc: 'The thing that was your ancestor priest before the 1960 rite went wrong. It stalks, it stares, it calls your name in familiar voices — and after 4 AM the Peepal door opens and it stops holding back.' },
+      desc: 'You are the grandson who came back to sign the deed and leave before dark. The washed-out bridge cut off the road out. Survive until 6 AM and the papers will not matter.' },
+    { name: 'THE BRAHMARAKSHAS', img: 'src/images/demon-char-cutout.webp', alt: 'The Brahmarakshas in full — horns, trishul and burning janeu',
+      desc: 'Your ancestor priest from the unfinished 1960 rite. It stalks the corridors, stares from doorways, and calls your name in familiar voices. After 4 AM, the Peepal door opens and it stops holding back.' },
     { name: 'THE VOICES', img: 'src/images/shot-note.jpg', alt: 'Grandfather diary page',
-      desc: 'Mother. Grandfather. Yourself. When something calls your name from behind in this house, Rule 1 on the wall is the only thing between you and the dark.' }
+      desc: 'Mother. Grandfather. Your own voice. When someone calls your name from behind inside this house, Rule 1 on the wall is all that stands between you and the dark.' }
   ];
 
   function showChar(i) {
@@ -51,7 +51,7 @@
     var ct = document.getElementById('scCharCount');
     if (nm) nm.textContent = c.name;
     if (ds) ds.textContent = c.desc;
-    if (im) { im.src = c.img; im.alt = c.alt; }
+    if (im) { im.src = c.img; im.alt = c.alt; var isDemon = c.img.indexOf('demon-char-cutout') >= 0; im.classList.toggle('sc-fullBody', isDemon); var fig = im.closest ? im.closest('.sc-charFig') : null; if (fig) fig.classList.toggle('sc-paperFig', isDemon); }
     if (ct) ct.textContent = (CHARS.indexOf(c) + 1) + ' / ' + CHARS.length;
     var tabs = document.querySelectorAll('.sc-tab[data-char]');
     for (var t = 0; t < tabs.length; t++) {
@@ -61,6 +61,10 @@
   }
 
   function wire() {
+    // Initial load always lands on the showcase (deploy entry point).
+    if (!window.location.hash) {
+      try { history.replaceState(null, '', SHOW_HASH); } catch (ignored) {}
+    }
     // Title-screen entry point.
     var sb = document.getElementById('showcaseBtn');
     if (sb) sb.addEventListener('click', function () { window.location.hash = SHOW_HASH; });
