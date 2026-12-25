@@ -1,4 +1,4 @@
 Contact: mailto:Support@evostackr.in
 Expires: 2027-12-25T00:00:00.000Z
 Preferred-Languages: en, hi
-Canonical: https://evostackr.github.io/peepalgaon-1994/.well-known/security.txt
+Canonical: https://peepalgaon-1994.evostackr.in/.well-known/security.txt

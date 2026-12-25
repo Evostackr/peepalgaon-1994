@@ -21,7 +21,7 @@ PEEPALGAON: 1994 puts you in the role of Raghav, who visits his late grandfather
 
 ## Links
 
-- [Play &amp; Showcase](https://evostackr.github.io/peepalgaon-1994/): Live browser entry point
+- [Play &amp; Showcase](https://peepalgaon-1994.evostackr.in/): Live browser entry point
 - [GitHub Repository](https://github.com/Evostackr/peepalgaon-1994): Source code and assets
-- [Technical Architecture](https://evostackr.github.io/peepalgaon-1994/src/README.md): Rendering, audio, and gameplay systems
-- [RSS Feed](https://evostackr.github.io/peepalgaon-1994/rss.xml): Release notes and updates
+- [Technical Architecture](https://peepalgaon-1994.evostackr.in/src/README.md): Rendering, audio, and gameplay systems
+- [RSS Feed](https://peepalgaon-1994.evostackr.in/rss.xml): Release notes and updates

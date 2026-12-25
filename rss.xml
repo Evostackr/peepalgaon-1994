@@ -2,15 +2,15 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>PEEPALGAON: 1994 — The Final Watch</title>
-    <link>https://evostackr.github.io/peepalgaon-1994/</link>
+    <link>https://peepalgaon-1994.evostackr.in/</link>
     <description>Release notes, lore dispatches, and updates for PEEPALGAON: 1994, a browser-native 3D Indian folk survival horror game.</description>
     <language>en</language>
     <lastBuildDate>Fri, 25 Dec 2026 07:15:00 GMT</lastBuildDate>
-    <atom:link href="https://evostackr.github.io/peepalgaon-1994/rss.xml" rel="self" type="application/rss+xml"/>
+    <atom:link href="https://peepalgaon-1994.evostackr.in/rss.xml" rel="self" type="application/rss+xml"/>
 
     <item>
       <title>Showcase Landing &amp; 3D Brahmarakshas Model Update</title>
-      <link>https://evostackr.github.io/peepalgaon-1994/#showcase</link>
+      <link>https://peepalgaon-1994.evostackr.in/#showcase</link>
       <guid isPermaLink="false">peepalgaon-1994-showcase-v1</guid>
       <pubDate>Fri, 25 Dec 2026 07:15:00 GMT</pubDate>
       <description>Added the dedicated showcase landing page, live 0:32 night-watch gameplay tour, character dossier, and the optimized 3D Brahmarakshas GLB model.</description>
@@ -18,7 +18,7 @@
 
     <item>
       <title>PEEPALGAON: 1994 v1.0 — The Final Watch</title>
-      <link>https://evostackr.github.io/peepalgaon-1994/#play</link>
+      <link>https://peepalgaon-1994.evostackr.in/#play</link>
       <guid isPermaLink="false">peepalgaon-1994-launch-v1</guid>
       <pubDate>Wed, 02 Dec 2026 13:35:00 GMT</pubDate>
       <description>Survive from 9:00 PM to 6:00 AM inside a rain-locked 1994 Uttar Pradesh haveli. Keep your kerosene lantern lit, collect four copper coins and the Book of Mantras, and uncover three endings.</description>

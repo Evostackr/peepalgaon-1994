@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://evostackr.github.io/peepalgaon-1994/sitemap.xml
+Sitemap: https://peepalgaon-1994.evostackr.in/sitemap.xml
