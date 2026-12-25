@@ -1,0 +1,27 @@
+# PEEPALGAON: 1994 — The Final Watch
+
+> Browser-native 3D Indian folk survival horror set in a rain-locked 1994 Uttar Pradesh ancestral haveli, built with Three.js and real-time synthesized Web Audio.
+
+PEEPALGAON: 1994 puts you in the role of Raghav, who visits his late grandfather's mansion to sign the estate papers before a washed-out bridge cuts off the road. To survive from 9:00 PM until 6:00 AM, you must keep your kerosene lantern lit, obey the three rules on the courtyard wall, find four Copper Coins and the Book of Mantras, and shatter the urn beneath the Peepal Tree.
+
+## Key Specifications
+
+- **Genre:** First-person 3D folk survival horror (single-player)
+- **Platform:** Modern web browsers (desktop and touch controls), zero external downloads
+- **Rendering:** Three.js 0.160 with procedural 256px PBR canvas textures, `PCFSoftShadowMap`, ACES Filmic tone mapping, and single-pass post-processing
+- **Audio:** Real-time Web Audio API synthesizer (`src/audio.js`) using HRTF 3D spatial panning, indoor/outdoor weather filtering, and surface-aware footsteps
+- **Graphics Modes:** `High`, `Performance`, and `1994 Retro` (pixelated low-res mode)
+- **Endings:** Three primary survival outcomes (*Deliverance*, *The New Watchman*, *The Occultist's Truth*) plus death
+
+## Survival Rules
+
+- **Rule 1:** If a familiar voice calls your name from behind, do not turn around.
+- **Rule 2:** Never let the kerosene lantern go out; in total darkness, the Brahmarakshas stops whispering and hunts.
+- **Rule 3:** Keep the courtyard clay lamp lit; it is the threshold the entity cannot cross.
+
+## Links
+
+- [Play &amp; Showcase](https://evostackr.github.io/peepalgaon-1994/): Live browser entry point
+- [GitHub Repository](https://github.com/Evostackr/peepalgaon-1994): Source code and assets
+- [Technical Architecture](https://evostackr.github.io/peepalgaon-1994/src/README.md): Rendering, audio, and gameplay systems
+- [RSS Feed](https://evostackr.github.io/peepalgaon-1994/rss.xml): Release notes and updates
